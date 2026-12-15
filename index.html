@@ -1,0 +1,2430 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Şifanın Sesi – Musiki Deneyimi</title>
+
+  <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navyDeep: "#17283D",
+            navyRich: "#1F3550",
+            navyLight: "#2B4666",
+            goldAccent: "#E9C58A",
+            goldDeep: "#C89D54",
+            goldSoft: "#F5E5C6",
+            offWhite: "#F5F2EB",
+            cardSurface: "#FDFBF7",
+            borderWarm: "#E2DACB",
+            petrol: "#417B70",
+            petrolDark: "#2F5C53",
+          },
+          fontFamily: {
+            sans: ["Plus Jakarta Sans", "sans-serif"],
+            serifDisplay: ["Cormorant Garamond", "serif"],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Chart.js, QRCode.js & SheetJS -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <style>
+    body {
+      background-color: #F5F2EB;
+      color: #17283D;
+      background-image:
+        radial-gradient(circle at 8% 12%, rgba(233, 197, 138, 0.16) 0%, transparent 34%),
+        radial-gradient(circle at 92% 88%, rgba(65, 123, 112, 0.12) 0%, transparent 38%),
+        url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2317283D' stroke-opacity='0.04' stroke-width='1'%3E%3Ccircle cx='40' cy='40' r='28'/%3E%3Cpath d='M40 6 L49 31 L74 40 L49 49 L40 74 L31 49 L6 40 L31 31 Z'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .darussifa-header {
+      background-color: #17283D;
+      background-image:
+        linear-gradient(135deg, rgba(23, 40, 61, 0.98), rgba(31, 53, 80, 0.95)),
+        url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23E9C58A' stroke-opacity='0.12' stroke-width='1'%3E%3Ccircle cx='32' cy='32' r='22'/%3E%3Cpolygon points='32,6 39,25 58,32 39,39 32,58 25,39 6,32 25,25'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .academic-card {
+      background: #FDFBF7;
+      box-shadow: 0 12px 32px -12px rgba(23, 40, 61, 0.14), 0 0 0 1px rgba(226, 218, 203, 0.9);
+    }
+
+    .sound-wave-bar {
+      animation: soundPulse 1.2s ease-in-out infinite;
+    }
+    .sound-wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .sound-wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .sound-wave-bar:nth-child(4) { animation-delay: 0.45s; }
+    .sound-wave-bar:nth-child(5) { animation-delay: 0.6s; }
+    .sound-wave-bar:nth-child(6) { animation-delay: 0.25s; }
+    .sound-wave-bar:nth-child(7) { animation-delay: 0.5s; }
+
+    @keyframes soundPulse {
+      0%, 100% { transform: scaleY(0.35); opacity: 0.65; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Tam Ekran Sunum Modu (Akıllı Tahta) */
+    body.presentation-active header,
+    body.presentation-active footer,
+    body.presentation-active #teacher-session-section,
+    body.presentation-active #teacher-top-bar,
+    body.presentation-active #teacher-tabs-nav {
+      display: none !important;
+    }
+    body.presentation-active main {
+      max-width: 100% !important;
+      padding: 1.5rem 2.5rem !important;
+    }
+    body.presentation-active #presentation-exit-banner {
+      display: flex !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-goldAccent selection:text-navyDeep">
+
+  <!-- TOAST BİLDİRİM ALANI -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- AKILLI TAHTA SUNUM MODU ÇIKIŞ ÇUBUĞU -->
+  <div id="presentation-exit-banner" class="hidden sticky top-0 z-50 bg-navyDeep text-offWhite px-6 py-3 border-b-2 border-goldAccent items-center justify-between shadow-lg">
+    <div class="flex items-center gap-3">
+      <span class="px-3 py-1 rounded-full bg-petrol text-white text-xs font-bold tracking-wider uppercase">Akıllı Tahta Sunum Modu</span>
+      <h2 id="presentation-session-title" class="font-serifDisplay text-xl font-bold text-goldAccent">Şifanın Sesi – Analiz Sonuçları</h2>
+    </div>
+    <div class="flex items-center gap-3">
+      <button type="button" id="btn-presentation-reveal" onclick="app.revealMakamNames()" class="px-4 py-2 rounded-xl bg-goldAccent hover:bg-goldSoft text-navyDeep font-bold text-xs transition">
+        Makam İsimlerini Açıkla
+      </button>
+      <button type="button" onclick="app.togglePresentationMode(false)" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-offWhite font-semibold text-xs border border-white/20 transition">
+        Sunum Modundan Çık (ESC)
+      </button>
+    </div>
+  </div>
+
+  <!-- ÜST GEZİNTİ ÇUBUĞU -->
+  <header class="darussifa-header text-offWhite border-b-2 border-goldAccent/80 sticky top-0 z-40 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5 cursor-pointer" onclick="app.handleBrandClick()">
+        <div class="w-11 h-11 rounded-2xl bg-navyRich border border-goldAccent/70 flex items-center justify-center shadow-inner shrink-0">
+          <!-- Dârüşşifa & Ses Dalgası Amblemi -->
+          <svg class="w-6 h-6 text-goldAccent" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="18" cy="18" r="14" stroke-opacity="0.45" />
+            <path stroke-linecap="round" d="M9 18v0M13 13v10M18 9v18M23 13v10M27 18v0" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-serifDisplay text-xl sm:text-2xl font-bold tracking-wide text-goldAccent leading-none">
+            ŞİFANIN SESİ
+          </h1>
+          <p class="text-[11px] sm:text-xs text-offWhite/80 font-medium mt-0.5">
+            Osmanlı Dârüşşifalarında Musiki Deneyimi • 11. Sınıf
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <span id="firebase-status-pill" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-navyRich border border-white/15 text-[11px] font-semibold text-offWhite/80">
+          <span id="firebase-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="firebase-status-text">Bağlanıyor...</span>
+        </span>
+
+        <button
+          type="button"
+          id="btn-nav-teacher"
+          onclick="app.toggleTeacherView()"
+          class="px-3.5 py-2 rounded-xl bg-goldAccent hover:bg-goldSoft text-navyDeep text-xs sm:text-sm font-bold transition flex items-center gap-1.5 shadow-sm"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span id="btn-nav-teacher-label">Öğretmen Paneli</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ANA İÇERİK -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-10">
+
+    <!-- =========================================================
+         1. ÖĞRENCİ GİRİŞ EKRANI
+         ========================================================= -->
+    <section id="view-student-entry" class="max-w-xl mx-auto fade-in">
+      <div class="academic-card rounded-3xl overflow-hidden">
+        <div class="darussifa-header px-6 py-8 text-center text-offWhite relative">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-petrol/30 border border-petrol text-goldSoft text-xs font-semibold mb-3">
+            <span>11. Sınıf Din Kültürü ve Ahlak Bilgisi</span>
+          </div>
+          <h2 class="font-serifDisplay text-3xl sm:text-4xl font-bold text-goldAccent tracking-wide">
+            ŞİFANIN SESİ
+          </h2>
+          <p class="text-sm sm:text-base text-offWhite/90 font-medium mt-1.5">
+            Dört farklı makam, dört farklı deneyim.
+          </p>
+        </div>
+
+        <form id="student-join-form" class="p-6 sm:p-8 space-y-6">
+          <!-- Sınıf Seçimi (Oturum kodu olmadan doğrudan sınıf bazlı katılım) -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-navyLight mb-2">
+              Sınıfınızı Seçiniz <span class="text-red-600">*</span>
+            </label>
+            <div class="grid grid-cols-3 gap-2.5" id="student-class-grid">
+              <button type="button" data-class="11A" onclick="app.selectStudentClass('11A')" class="class-choice-btn py-3.5 rounded-2xl border-2 border-borderWarm bg-white hover:border-petrol font-bold text-sm sm:text-base text-navyDeep transition">11A</button>
+              <button type="button" data-class="11B" onclick="app.selectStudentClass('11B')" class="class-choice-btn py-3.5 rounded-2xl border-2 border-borderWarm bg-white hover:border-petrol font-bold text-sm sm:text-base text-navyDeep transition">11B</button>
+              <button type="button" data-class="11C" onclick="app.selectStudentClass('11C')" class="class-choice-btn py-3.5 rounded-2xl border-2 border-borderWarm bg-white hover:border-petrol font-bold text-sm sm:text-base text-navyDeep transition">11C</button>
+              <button type="button" data-class="11D" onclick="app.selectStudentClass('11D')" class="class-choice-btn py-3.5 rounded-2xl border-2 border-borderWarm bg-white hover:border-petrol font-bold text-sm sm:text-base text-navyDeep transition">11D</button>
+              <button type="button" data-class="11AFL" onclick="app.selectStudentClass('11AFL')" class="class-choice-btn py-3.5 rounded-2xl border-2 border-borderWarm bg-white hover:border-petrol font-bold text-sm sm:text-base text-navyDeep transition">11AFL</button>
+              <button type="button" data-class="11BFL" onclick="app.selectStudentClass('11BFL')" class="class-choice-btn py-3.5 rounded-2xl border-2 border-borderWarm bg-white hover:border-petrol font-bold text-sm sm:text-base text-navyDeep transition">11BFL</button>
+            </div>
+            <input type="hidden" id="selected-student-class" required />
+          </div>
+
+          <!-- Bilgilendirme Metni -->
+          <div class="rounded-2xl bg-offWhite border border-borderWarm p-4 flex items-start gap-3">
+            <div class="w-8 h-8 rounded-xl bg-petrol/15 text-petrol flex items-center justify-center shrink-0 mt-0.5 font-bold">
+              i
+            </div>
+            <p class="text-xs sm:text-sm text-navyDeep/90 leading-relaxed">
+              “Bu etkinlikte doğru veya yanlış cevap yoktur. Dinlediğiniz musiki eserlerinin sizde uyandırdığı duyguları kendi deneyiminize göre değerlendiriniz.”
+            </p>
+          </div>
+
+          <button
+            type="submit"
+            id="btn-start-experience"
+            class="w-full py-4 rounded-2xl bg-navyDeep hover:bg-navyRich text-goldAccent font-bold text-base shadow-lg border border-goldAccent/60 transition transform active:scale-[0.99] flex items-center justify-center gap-2"
+          >
+            <span>Deneyime Başla</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         2. ÖĞRENCİ DENEYİM ALANI (BEKLEME / DİNLEME / DEĞERLENDİRME / SON SORULAR)
+         ========================================================= -->
+    <section id="view-student-experience" class="hidden max-w-2xl mx-auto space-y-5 fade-in">
+      <!-- Üst 4 Aşamalı İlerleme Göstergesi -->
+      <div class="academic-card rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between text-xs font-bold text-navyLight mb-3">
+          <span id="student-badge-info">Sınıf: -</span>
+          <span id="student-stage-label" class="text-petrol">Hazırlık Aşaması</span>
+        </div>
+        <div class="grid grid-cols-4 gap-2" id="student-progress-steps">
+          <div data-step="0" class="step-pill rounded-xl py-2 px-2 text-center border border-borderWarm bg-offWhite text-xs font-bold text-navyLight transition">Kayıt A</div>
+          <div data-step="1" class="step-pill rounded-xl py-2 px-2 text-center border border-borderWarm bg-offWhite text-xs font-bold text-navyLight transition">Kayıt B</div>
+          <div data-step="2" class="step-pill rounded-xl py-2 px-2 text-center border border-borderWarm bg-offWhite text-xs font-bold text-navyLight transition">Kayıt C</div>
+          <div data-step="3" class="step-pill rounded-xl py-2 px-2 text-center border border-borderWarm bg-offWhite text-xs font-bold text-navyLight transition">Kayıt D</div>
+        </div>
+      </div>
+
+      <!-- DURUM A: BEKLEME & MERKEZİ DİNLEME EKRANI -->
+      <div id="student-state-listening" class="academic-card rounded-3xl p-7 sm:p-10 text-center space-y-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-navyDeep/5 border border-navyDeep/15 text-navyDeep text-xs font-bold">
+          <span id="listening-record-badge">Kayıt A</span>
+        </div>
+
+        <!-- Ses Dalgası Animasyonu -->
+        <div id="sound-wave-visual" class="h-16 flex items-center justify-center gap-1.5">
+          <span class="sound-wave-bar w-1.5 h-10 rounded-full bg-petrol"></span>
+          <span class="sound-wave-bar w-1.5 h-14 rounded-full bg-goldDeep"></span>
+          <span class="sound-wave-bar w-1.5 h-8 rounded-full bg-navyDeep"></span>
+          <span class="sound-wave-bar w-1.5 h-16 rounded-full bg-petrol"></span>
+          <span class="sound-wave-bar w-1.5 h-12 rounded-full bg-goldDeep"></span>
+          <span class="sound-wave-bar w-1.5 h-9 rounded-full bg-navyDeep"></span>
+          <span class="sound-wave-bar w-1.5 h-14 rounded-full bg-petrol"></span>
+        </div>
+
+        <div class="space-y-2">
+          <h3 id="listening-title" class="font-serifDisplay text-2xl sm:text-3xl font-bold text-navyDeep">
+            Kayıt A Dinleme ve Hazırlık
+          </h3>
+          <p id="listening-subtitle" class="text-sm text-navyLight max-w-md mx-auto leading-relaxed">
+            Sınıfta dinletilen kayda odaklanınız. Dinleme tamamlandığında aşağıdaki butona basarak duygularınızı değerlendirebilirsiniz.
+          </p>
+        </div>
+
+        <div class="pt-2">
+          <button
+            type="button"
+            id="btn-student-go-rating"
+            onclick="app.goToSelfRatingStep()"
+            class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-petrol hover:bg-petrolDark text-white font-bold text-sm sm:text-base shadow-lg transition"
+          >
+            Duygularımı Değerlendirmeye Geç →
+          </button>
+        </div>
+      </div>
+
+      <!-- DURUM B: 5 DUYGU DEĞERLENDİRME FORMU -->
+      <div id="student-state-rating" class="hidden academic-card rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="border-b border-borderWarm pb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span id="rating-record-tag" class="px-3 py-1 rounded-xl bg-petrol text-white text-xs font-bold">Kayıt A Değerlendirmesi</span>
+            <h3 class="text-lg sm:text-xl font-bold text-navyDeep mt-2">
+              “Dinlediğin musiki sende hangi duyguları, ne yoğunlukta uyandırdı?”
+            </h3>
+          </div>
+        </div>
+
+        <!-- Ölçek Rehberi -->
+        <div class="grid grid-cols-5 gap-1.5 text-center bg-offWhite p-2.5 rounded-2xl border border-borderWarm text-[10px] sm:text-xs font-semibold text-navyLight">
+          <div><strong class="block text-navyDeep text-sm">1</strong>Hiç hissetmedim</div>
+          <div><strong class="block text-navyDeep text-sm">2</strong>Az hissettim</div>
+          <div><strong class="block text-navyDeep text-sm">3</strong>Orta düzeyde</div>
+          <div><strong class="block text-navyDeep text-sm">4</strong>Yoğun hissettim</div>
+          <div><strong class="block text-navyDeep text-sm">5</strong>Çok yoğun</div>
+        </div>
+
+        <!-- 5 Duygu Kartları -->
+        <div id="emotions-rating-list" class="space-y-4"></div>
+
+        <button
+          type="button"
+          id="btn-submit-record-rating"
+          onclick="app.submitCurrentRecordRating()"
+          class="w-full py-4 rounded-2xl bg-petrol hover:bg-petrolDark text-white font-bold text-base shadow-lg transition flex items-center justify-center gap-2"
+        >
+          <span>Değerlendirmeyi Kaydet</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- DURUM C: SON DEĞERLENDİRME SORULARI -->
+      <div id="student-state-final-questions" class="hidden academic-card rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="border-b border-borderWarm pb-4">
+          <span class="px-3 py-1 rounded-xl bg-goldAccent text-navyDeep text-xs font-extrabold">Son Aşama</span>
+          <h3 class="font-serifDisplay text-2xl sm:text-3xl font-bold text-navyDeep mt-2">
+            Genel Deneyim Karşılaştırması
+          </h3>
+          <p class="text-xs sm:text-sm text-navyLight mt-1">
+            Dinlediğiniz dört kaydı (Kayıt A, B, C ve D) birbirleriyle karşılaştırarak aşağıdaki soruları yanıtlayınız.
+          </p>
+        </div>
+
+        <div class="space-y-6" id="final-questions-container"></div>
+
+        <button
+          type="button"
+          id="btn-submit-final"
+          onclick="app.submitFinalReflection()"
+          class="w-full py-4 rounded-2xl bg-navyDeep hover:bg-navyRich text-goldAccent font-bold text-base shadow-lg border border-goldAccent/60 transition"
+        >
+          Deneyimi Tamamla ve Gönder
+        </button>
+      </div>
+
+      <!-- DURUM D: TAMAMLAMA & TEŞEKKÜR EKRANI -->
+      <div id="student-state-completed" class="hidden academic-card rounded-3xl overflow-hidden text-center">
+        <div class="darussifa-header px-6 py-9 text-offWhite">
+          <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-petrol/30 border-2 border-goldAccent flex items-center justify-center text-goldAccent">
+            <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <h3 class="font-serifDisplay text-2xl sm:text-3xl font-bold text-goldAccent">
+            Musiki deneyimini tamamladın. Katılımın için teşekkür ederiz.
+          </h3>
+          <p class="text-xs sm:text-sm text-offWhite/85 mt-2 max-w-md mx-auto">
+            Değerlendirmelerin anonim olarak kaydedildi. Öğretmenin makam isimlerini açıkladığında sonuçları hep birlikte inceleyeceğiz.
+          </p>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-5">
+          <!-- Makam İsimleri Açıklanınca Görünecek Kart -->
+          <div id="student-revealed-makams-box" class="hidden rounded-2xl bg-offWhite border-2 border-goldAccent p-5 text-left space-y-3">
+            <h4 class="font-serifDisplay text-xl font-bold text-navyDeep">Dinlediğiniz Makamların İsimleri</h4>
+            <div class="grid grid-cols-2 gap-2.5 text-sm">
+              <div class="p-3 rounded-xl bg-white border border-borderWarm"><strong class="text-petrol">Kayıt A:</strong> Rast Makamı</div>
+              <div class="p-3 rounded-xl bg-white border border-borderWarm"><strong class="text-petrol">Kayıt B:</strong> Uşşak Makamı</div>
+              <div class="p-3 rounded-xl bg-white border border-borderWarm"><strong class="text-petrol">Kayıt C:</strong> Nihavend Makamı</div>
+              <div class="p-3 rounded-xl bg-white border border-borderWarm"><strong class="text-petrol">Kayıt D:</strong> Hicaz Makamı</div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-navyDeep/5 border border-navyDeep/15 p-4 text-xs text-navyLight leading-relaxed">
+            “Bu etkinlik, katılımcıların musiki karşısındaki öznel deneyimlerini inceleyen bir sınıf çalışmasıdır. Klinik bir araştırma değildir ve herhangi bir makamın tedavi edici etkisini kanıtlamaz.”
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         3. ÖĞRETMEN GİRİŞ EKRANI (YALNIZCA PIN / ŞİFRE: 1453)
+         ========================================================= -->
+    <section id="view-teacher-login" class="hidden max-w-md mx-auto fade-in">
+      <div class="academic-card rounded-3xl overflow-hidden">
+        <div class="darussifa-header px-6 py-7 text-center text-offWhite">
+          <h2 class="font-serifDisplay text-2xl sm:text-3xl font-bold text-goldAccent">
+            Öğretmen Kontrol Paneli
+          </h2>
+          <p class="text-xs sm:text-sm text-offWhite/80 mt-1">
+            Yönetici erişim şifresini girerek panele bağlanınız.
+          </p>
+        </div>
+
+        <form id="teacher-auth-form" class="p-6 sm:p-8 space-y-4">
+          <div>
+            <label for="teacher-pin" class="block text-xs font-bold uppercase tracking-wider text-navyLight mb-1.5">
+              Öğretmen Şifresi
+            </label>
+            <input
+              type="password"
+              id="teacher-pin"
+              required
+              autocomplete="current-password"
+              placeholder="Şifre giriniz"
+              class="w-full px-4 py-3.5 rounded-2xl bg-white border-2 border-borderWarm focus:border-petrol outline-none text-base font-bold tracking-widest text-center text-navyDeep"
+            />
+          </div>
+
+          <div class="pt-2 flex flex-col gap-2.5">
+            <button
+              type="submit"
+              id="btn-teacher-submit"
+              class="w-full py-3.5 rounded-2xl bg-navyDeep hover:bg-navyRich text-goldAccent font-bold text-sm border border-goldAccent/60 shadow transition"
+            >
+              Panele Giriş Yap
+            </button>
+            <button
+              type="button"
+              onclick="app.showStudentEntry()"
+              class="w-full py-3 rounded-2xl bg-white hover:bg-offWhite text-navyDeep font-semibold text-xs border border-borderWarm transition"
+            >
+              ← Öğrenci Ekranına Dön
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         4. ÖĞRETMEN KONTROL PANELİ (OTURUM YÖNETİMİ + SONUÇ VE ANALİZ)
+         ========================================================= -->
+    <section id="view-teacher-dashboard" class="hidden space-y-6 fade-in">
+
+      <!-- Üst Bilgi ve Ana Sekmeler -->
+      <div id="teacher-top-bar" class="academic-card rounded-3xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-petrol animate-ping"></span>
+            <span id="teacher-user-label" class="text-xs font-bold text-petrol">Yetkili Öğretmen</span>
+          </div>
+          <h2 class="font-serifDisplay text-2xl sm:text-3xl font-bold text-navyDeep mt-0.5">
+            Şifanın Sesi – Yönetim ve Analiz Merkezi
+          </h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onclick="app.openRulesModal()"
+            class="px-4 py-2.5 rounded-xl bg-white hover:bg-offWhite text-navyDeep font-bold text-xs border border-borderWarm shadow-sm transition flex items-center gap-1.5"
+          >
+            <span>🔒 Firestore Kuralları</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="app.togglePresentationMode(true)"
+            class="px-4 py-2.5 rounded-xl bg-petrol hover:bg-petrolDark text-white font-bold text-xs shadow transition flex items-center gap-1.5"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+            </svg>
+            <span>Tam Ekran Sunum Modu</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="app.exportToExcel()"
+            class="px-4 py-2.5 rounded-xl bg-navyDeep hover:bg-navyRich text-goldAccent font-bold text-xs border border-goldAccent/60 shadow transition flex items-center gap-1.5"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>Excel İndir (.xlsx)</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="app.logoutTeacher()"
+            class="px-3.5 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 font-bold text-xs border border-red-200 transition"
+          >
+            Çıkış Yap
+          </button>
+        </div>
+      </div>
+
+      <!-- Bölüm Seçici Sekmeler -->
+      <div id="teacher-tabs-nav" class="flex flex-wrap gap-2">
+        <button
+          type="button"
+          id="btn-tab-session"
+          onclick="app.switchTeacherTab('session')"
+          class="px-5 py-3 rounded-2xl bg-navyDeep text-goldAccent font-bold text-sm shadow transition"
+        >
+          1. Oturum Yönetimi ve Canlı Kontrol
+        </button>
+        <button
+          type="button"
+          id="btn-tab-analytics"
+          onclick="app.switchTeacherTab('analytics')"
+          class="px-5 py-3 rounded-2xl bg-white text-navyDeep hover:bg-offWhite border border-borderWarm font-bold text-sm transition"
+        >
+          2. Sonuç ve Analiz Paneli (Grafikler)
+        </button>
+      </div>
+
+      <!-- =====================================================
+           BÖLÜM 1: OTURUM YÖNETİMİ
+           ===================================================== -->
+      <div id="teacher-session-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Sol Sütun: Sınıf Oturumu Oluşturma / Açma & Sınıf Listesi -->
+        <div class="lg:col-span-4 space-y-6">
+          <!-- Sınıf Oturumu Kartı -->
+          <div class="academic-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <h3 class="font-serifDisplay text-xl font-bold text-navyDeep border-b border-borderWarm pb-2.5">
+              Sınıf Oturumu Oluştur / Yönet
+            </h3>
+            <div>
+              <label for="new-session-class" class="block text-xs font-bold uppercase tracking-wider text-navyLight mb-1.5">
+                Şube Seçiniz
+              </label>
+              <select id="new-session-class" class="w-full px-3.5 py-3 rounded-xl bg-white border border-borderWarm text-sm font-bold text-navyDeep outline-none">
+                <option value="11A">11A</option>
+                <option value="11B">11B</option>
+                <option value="11C">11C</option>
+                <option value="11D">11D</option>
+                <option value="11AFL">11AFL</option>
+                <option value="11BFL">11BFL</option>
+              </select>
+            </div>
+            <div>
+              <label for="new-session-note" class="block text-xs font-bold uppercase tracking-wider text-navyLight mb-1.5">
+                Ders / Etkinlik Notu (İsteğe Bağlı)
+              </label>
+              <input
+                type="text"
+                id="new-session-note"
+                placeholder="Örn: Dârüşşifa Musiki Uygulaması"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-borderWarm text-sm text-navyDeep outline-none"
+              />
+            </div>
+            <button
+              type="button"
+              onclick="app.createOrOpenClassSession()"
+              class="w-full py-3.5 rounded-2xl bg-petrol hover:bg-petrolDark text-white font-bold text-sm shadow transition"
+            >
+              Sınıf Oturumunu Başlat / Aç
+            </button>
+          </div>
+
+          <!-- Sınıf Bazlı Kayıtlı Oturumlar -->
+          <div class="academic-card rounded-3xl p-5 sm:p-6 space-y-3">
+            <div class="flex items-center justify-between border-b border-borderWarm pb-2.5">
+              <h3 class="font-serifDisplay text-xl font-bold text-navyDeep">Sınıf Oturumları</h3>
+              <span id="sessions-count-badge" class="px-2.5 py-0.5 rounded-full bg-navyDeep/10 text-navyDeep text-xs font-bold">0</span>
+            </div>
+            <p class="text-xs text-navyLight">
+              Her sınıfın verileri ayrı dokümanda (class_11A vb.) saklanır. Seçtiğiniz sınıfı canlı yönetebilir veya analizlerini inceleyebilirsiniz.
+            </p>
+            <div id="past-sessions-list" class="space-y-2 max-h-80 overflow-y-auto pr-1">
+              <p class="text-xs text-navyLight py-4 text-center">Henüz sınıf oturumu açılmadı.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sağ Sütun: Aktif Sınıf Akış Kontrolü ve Karekod -->
+        <div class="lg:col-span-8 space-y-6">
+          <div id="no-active-session-placeholder" class="academic-card rounded-3xl p-10 text-center space-y-3">
+            <h3 class="font-serifDisplay text-2xl font-bold text-navyDeep">Yönetilecek Sınıf Seçilmedi</h3>
+            <p class="text-sm text-navyLight max-w-md mx-auto">
+              Sol taraftan bir sınıf seçip oturumu başlatın veya kayıtlı sınıf oturumlarından birini seçerek canlı akışı ve karekodu görüntüleyin.
+            </p>
+          </div>
+
+          <div id="active-session-controller" class="hidden space-y-6">
+            <!-- Sınıf Özeti ve Karekod Kartı -->
+            <div class="academic-card rounded-3xl p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+              <div class="md:col-span-7 space-y-4">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="ctrl-session-class" class="px-3.5 py-1 rounded-xl bg-navyDeep text-goldAccent text-xs font-extrabold">11C</span>
+                  <span id="ctrl-session-status-badge" class="px-3 py-1 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold">Beklemede</span>
+                </div>
+
+                <h3 id="ctrl-session-title" class="font-serifDisplay text-2xl font-bold text-navyDeep">
+                  Sınıf Oturumu Kontrolü
+                </h3>
+
+                <!-- Canlı Sayaçlar -->
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="rounded-2xl bg-offWhite border border-borderWarm p-3.5">
+                    <span class="block text-xs font-semibold text-navyLight">Canlı Katılımcı</span>
+                    <strong id="ctrl-live-participants" class="font-serifDisplay text-3xl font-extrabold text-navyDeep">0</strong>
+                  </div>
+                  <div class="rounded-2xl bg-offWhite border border-borderWarm p-3.5">
+                    <span class="block text-xs font-semibold text-navyLight">Mevcut Aşama Yanıtı</span>
+                    <strong id="ctrl-stage-responses" class="font-serifDisplay text-3xl font-extrabold text-petrol">0</strong>
+                  </div>
+                </div>
+
+                <!-- Karekod Linki & İndirme -->
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onclick="app.downloadSessionQrPng()"
+                    class="px-4 py-2.5 rounded-xl bg-goldAccent hover:bg-goldSoft text-navyDeep font-bold text-xs transition flex items-center gap-1.5"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    <span>Karekodu PNG İndir</span>
+                  </button>
+                  <button
+                    type="button"
+                    onclick="app.copySessionJoinLink()"
+                    class="px-4 py-2.5 rounded-xl bg-white hover:bg-offWhite text-navyDeep border border-borderWarm font-bold text-xs transition"
+                  >
+                    Sınıf Bağlantısını Kopyala
+                  </button>
+                </div>
+              </div>
+
+              <!-- Otomatik Karekod Alanı -->
+              <div class="md:col-span-5 flex flex-col items-center justify-center bg-white p-4 rounded-2xl border border-borderWarm">
+                <div id="session-qrcode-container" class="p-2"></div>
+                <p class="text-[11px] font-semibold text-navyLight text-center mt-2">
+                  Öğrenciler kamerayla okutarak doğrudan bu sınıfa katılır
+                </p>
+              </div>
+            </div>
+
+            <!-- 4 Kayıt Zamanlayıcı ve Aşama Kontrol Merkezi -->
+            <div class="academic-card rounded-3xl p-6 space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-borderWarm pb-4">
+                <div>
+                  <h4 class="font-serifDisplay text-xl font-bold text-navyDeep">Merkezi Dinleme ve Değerlendirme Akışı</h4>
+                  <p class="text-xs text-navyLight">Öğrenciler sizin onayınız olmadan sonraki kayda veya değerlendirmeye geçemez.</p>
+                </div>
+
+                <!-- 90 Saniyelik Geri Sayım Göstergesi -->
+                <div class="px-5 py-2.5 rounded-2xl bg-navyDeep text-goldAccent border border-goldAccent/50 flex items-center gap-3">
+                  <span class="text-xs font-bold uppercase tracking-wider text-offWhite/80">90 Sn Sayaç</span>
+                  <span id="teacher-countdown-display" class="font-mono text-2xl font-extrabold">01:30</span>
+                </div>
+              </div>
+
+              <!-- Kayıt Seçim Sekmeleri (A, B, C, D) -->
+              <div class="grid grid-cols-4 gap-2.5" id="teacher-record-selector">
+                <div data-rec="0" class="rec-status-card p-3 rounded-2xl border border-borderWarm bg-offWhite text-center">
+                  <span class="block font-extrabold text-sm text-navyDeep">Kayıt A</span>
+                  <span class="text-[11px] text-navyLight">(Rast - Gizli)</span>
+                </div>
+                <div data-rec="1" class="rec-status-card p-3 rounded-2xl border border-borderWarm bg-offWhite text-center">
+                  <span class="block font-extrabold text-sm text-navyDeep">Kayıt B</span>
+                  <span class="text-[11px] text-navyLight">(Uşşak - Gizli)</span>
+                </div>
+                <div data-rec="2" class="rec-status-card p-3 rounded-2xl border border-borderWarm bg-offWhite text-center">
+                  <span class="block font-extrabold text-sm text-navyDeep">Kayıt C</span>
+                  <span class="text-[11px] text-navyLight">(Nihavend - Gizli)</span>
+                </div>
+                <div data-rec="3" class="rec-status-card p-3 rounded-2xl border border-borderWarm bg-offWhite text-center">
+                  <span class="block font-extrabold text-sm text-navyDeep">Kayıt D</span>
+                  <span class="text-[11px] text-navyLight">(Hicaz - Gizli)</span>
+                </div>
+              </div>
+
+              <!-- Kontrol Butonları -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-2">
+                <button
+                  type="button"
+                  onclick="app.controlStartListening()"
+                  class="py-3.5 px-4 rounded-2xl bg-navyDeep hover:bg-navyRich text-goldAccent font-bold text-xs sm:text-sm shadow transition flex items-center justify-center gap-2"
+                >
+                  <span>▶ Dinlemeyi Başlat (90 Sn)</span>
+                </button>
+
+                <button
+                  type="button"
+                  onclick="app.controlOpenRating()"
+                  class="py-3.5 px-4 rounded-2xl bg-petrol hover:bg-petrolDark text-white font-bold text-xs sm:text-sm shadow transition flex items-center justify-center gap-2"
+                >
+                  <span>✎ Değerlendirme Ekranını Aç</span>
+                </button>
+
+                <button
+                  type="button"
+                  onclick="app.controlNextRecord()"
+                  class="py-3.5 px-4 rounded-2xl bg-white hover:bg-offWhite text-navyDeep border-2 border-navyDeep font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2"
+                >
+                  <span>⏭ Sonraki Kayda Geç</span>
+                </button>
+
+                <button
+                  type="button"
+                  onclick="app.controlOpenFinalQuestions()"
+                  class="py-3.5 px-4 rounded-2xl bg-goldSoft hover:bg-goldAccent text-navyDeep font-bold text-xs sm:text-sm border border-goldDeep/40 transition flex items-center justify-center gap-2"
+                >
+                  <span>★ Son Karşılaştırma Sorularını Aç</span>
+                </button>
+
+                <button
+                  type="button"
+                  onclick="app.controlFinishSession()"
+                  class="py-3.5 px-4 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs sm:text-sm border border-amber-300 transition flex items-center justify-center gap-2"
+                >
+                  <span>■ Etkinliği Sonlandır</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="btn-reveal-makams"
+                  onclick="app.revealMakamNames()"
+                  class="py-3.5 px-4 rounded-2xl bg-goldAccent hover:bg-goldDeep text-navyDeep hover:text-white font-extrabold text-xs sm:text-sm shadow transition flex items-center justify-center gap-2"
+                >
+                  <span>🔓 Makam İsimlerini Açıkla</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================
+           BÖLÜM 2: SONUÇ VE ANALİZ PANELİ (10 GRAFİK + KARŞILAŞTIRMA)
+           ===================================================== -->
+      <div id="teacher-analytics-section" class="hidden space-y-6">
+
+        <!-- Filtre ve Kapsam Seçimi -->
+        <div class="academic-card rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <label for="analytics-scope-select" class="text-xs font-bold uppercase tracking-wider text-navyLight">
+              Veri Kapsamı:
+            </label>
+            <select
+              id="analytics-scope-select"
+              onchange="app.renderAllAnalytics()"
+              class="px-4 py-2.5 rounded-xl bg-white border border-borderWarm text-sm font-bold text-navyDeep outline-none"
+            >
+              <option value="ACTIVE_SESSION">Seçili Oturumun Sonuçları</option>
+              <option value="ALL_CLASSES">Bütün Sınıfların Birleşik Sonuçları</option>
+            </select>
+
+            <span id="analytics-participant-summary" class="px-3.5 py-2 rounded-xl bg-petrol/15 text-petrol text-xs font-extrabold">
+              Katılımcı: 0 Öğrenci
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span id="analytics-reveal-status" class="px-3 py-1.5 rounded-xl bg-navyDeep/10 text-navyDeep text-xs font-bold">
+              Makam İsimleri: Gizli (A, B, C, D)
+            </span>
+          </div>
+        </div>
+
+        <!-- Özet Kartlar: Her Duygu İçin En Yüksek Ortalamaya Sahip Kayıt + Tercih Liderleri -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="analytics-highlight-cards"></div>
+
+        <!-- Her Duygu İçin En Yüksek Ortalamaya Sahip Kayıt Kartı -->
+        <div class="academic-card rounded-3xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serifDisplay text-2xl font-bold text-navyDeep">
+              Her Duygu İçin En Yüksek Ortalamaya Sahip Kayıt
+            </h3>
+            <span id="badge-count-1" class="text-xs font-bold text-navyLight">Katılımcı: 0</span>
+          </div>
+          <div id="top-emotion-leaders-grid" class="grid grid-cols-1 sm:grid-cols-5 gap-3"></div>
+        </div>
+
+        <!-- Grafik Satırı 1: Karşılaştırmalı Sütun & Radar Profili -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="academic-card rounded-3xl p-6 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-serifDisplay text-xl font-bold text-navyDeep">Makamların Karşılaştırmalı Duygu Ortalamaları</h3>
+              <span id="badge-count-2" class="text-xs font-bold text-petrol">n = 0</span>
+            </div>
+            <div class="h-80">
+              <canvas id="chart-comparative-bar"></canvas>
+            </div>
+          </div>
+
+          <div class="academic-card rounded-3xl p-6 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-serifDisplay text-xl font-bold text-navyDeep">Makamların Duygu Profilleri (Radar Analizi)</h3>
+              <span id="badge-count-3" class="text-xs font-bold text-petrol">n = 0</span>
+            </div>
+            <div class="h-80">
+              <canvas id="chart-radar-profile"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grafik Satırı 2: Her Makam İçin 5 Duygu Ortalama Puanları (4 Ayrı Grafik) -->
+        <div class="academic-card rounded-3xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serifDisplay text-2xl font-bold text-navyDeep">Her Kayıt / Makam İçin Beş Duygunun Ortalama Puanları</h3>
+            <span id="badge-count-4" class="text-xs font-bold text-petrol">n = 0</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-white p-4 rounded-2xl border border-borderWarm h-64"><canvas id="chart-makam-0"></canvas></div>
+            <div class="bg-white p-4 rounded-2xl border border-borderWarm h-64"><canvas id="chart-makam-1"></canvas></div>
+            <div class="bg-white p-4 rounded-2xl border border-borderWarm h-64"><canvas id="chart-makam-2"></canvas></div>
+            <div class="bg-white p-4 rounded-2xl border border-borderWarm h-64"><canvas id="chart-makam-3"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Grafik Satırı 3: Son Karşılaştırma Soruları (Tekrar Dinleme, En Rahatlatıcı, En Şaşırtıcı) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="academic-card rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="font-serifDisplay text-lg font-bold text-navyDeep">En Çok Tekrar Dinlenmek İstenen</h4>
+              <span id="badge-count-5" class="text-xs font-bold text-petrol">n = 0</span>
+            </div>
+            <div class="h-60"><canvas id="chart-pref-replay"></canvas></div>
+          </div>
+
+          <div class="academic-card rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="font-serifDisplay text-lg font-bold text-navyDeep">En Rahatlatıcı Bulunan</h4>
+              <span id="badge-count-6" class="text-xs font-bold text-petrol">n = 0</span>
+            </div>
+            <div class="h-60"><canvas id="chart-pref-relax"></canvas></div>
+          </div>
+
+          <div class="academic-card rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="font-serifDisplay text-lg font-bold text-navyDeep">En Şaşırtıcı Bulunan</h4>
+              <span id="badge-count-7" class="text-xs font-bold text-petrol">n = 0</span>
+            </div>
+            <div class="h-60"><canvas id="chart-pref-surprise"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Grafik Satırı 4: Her Kayıttaki 1-5 Puan Cevap Dağılımları & Sınıflar Arası Karşılaştırma -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="academic-card rounded-3xl p-6 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-serifDisplay text-xl font-bold text-navyDeep">Kayıt Bazlı Cevap Dağılımı (1–5 Ölçek)</h3>
+              <select id="dist-record-select" onchange="app.renderDistributionChart()" class="px-3 py-1.5 rounded-xl bg-white border border-borderWarm text-xs font-bold text-navyDeep">
+                <option value="0">Kayıt A</option>
+                <option value="1">Kayıt B</option>
+                <option value="2">Kayıt C</option>
+                <option value="3">Kayıt D</option>
+              </select>
+            </div>
+            <div class="h-72">
+              <canvas id="chart-score-distribution"></canvas>
+            </div>
+          </div>
+
+          <div class="academic-card rounded-3xl p-6 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-serifDisplay text-xl font-bold text-navyDeep">Sınıflar Arası Karşılaştırma (Huzur & Rahatlama)</h3>
+              <span id="badge-count-8" class="text-xs font-bold text-petrol">Tüm Şubeler</span>
+            </div>
+            <div class="h-72">
+              <canvas id="chart-class-comparison"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pedagojik Sorumluluk Notu -->
+        <div class="academic-card rounded-2xl p-4 border-l-4 border-petrol text-xs sm:text-sm text-navyDeep/90">
+          “Bu etkinlik, katılımcıların musiki karşısındaki öznel deneyimlerini inceleyen bir sınıf çalışmasıdır. Klinik bir araştırma değildir ve herhangi bir makamın tedavi edici etkisini kanıtlamaz.”
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ALT BİLGİ -->
+  <footer class="py-5 text-center text-xs text-navyLight border-t border-borderWarm mt-10">
+    Şifanın Sesi – Musiki Deneyimi • Lise 11. Sınıf Din Kültürü ve Ahlak Bilgisi
+  </footer>
+
+  <!-- FIRESTORE GÜVENLİK KURALLARI MODALI -->
+  <div id="rules-modal" class="hidden fixed inset-0 z-50 bg-navyDeep/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="academic-card rounded-3xl border border-goldAccent max-w-xl w-full overflow-hidden">
+      <div class="darussifa-header px-5 py-4 flex items-center justify-between text-offWhite">
+        <h3 class="font-serifDisplay text-lg font-bold text-goldAccent">Firestore Güvenlik Kuralları (musiki-test)</h3>
+        <button type="button" onclick="app.closeRulesModal()" class="text-offWhite/80 hover:text-white text-xl font-bold leading-none">&times;</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <p class="text-xs text-navyLight">
+          <strong>Missing or insufficient permissions</strong> hatasını çözmek için Firebase Console &gt; <strong>Firestore Database &gt; Rules</strong> sekmesine aşağıdaki kuralları yapıştırıp <strong>Publish</strong> butonuna basınız:
+        </p>
+        <pre id="firestore-rules-code" class="bg-navyDeep text-offWhite p-4 rounded-2xl text-[11px] font-mono overflow-x-auto leading-relaxed border border-goldAccent/40">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /sifanin_sesi_sessions/{sessionId} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null
+                            && request.resource.data.className in ['11A', '11B', '11C', '11D', '11AFL', '11BFL'];
+    }
+    match /sifanin_sesi_participants/{participantId} {
+      allow create: if request.auth != null
+                    && participantId == (request.resource.data.sessionId + '_' + request.auth.uid)
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.studentClass in ['11A', '11B', '11C', '11D', '11AFL', '11BFL'];
+      allow get, update: if request.auth != null
+                         && resource.data.uid == request.auth.uid
+                         && request.resource.data.uid == request.auth.uid;
+      allow list: if request.auth != null;
+    }
+  }
+}</pre>
+        <button
+          type="button"
+          onclick="app.copyRulesCode()"
+          class="w-full py-3 rounded-xl bg-goldAccent hover:bg-goldSoft text-navyDeep font-bold text-xs transition"
+        >
+          Kuralları Panoya Kopyala
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODÜLER JAVASCRIPT & FIREBASE ENTEGRASYONU
+       ========================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      getDoc,
+      updateDoc,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================
+    // 1. FIREBASE PROJE YAPILANDIRMASI (musiki-test)
+    // =========================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDFf10reMOVnrejCF9UhhGjq6VpjaQ5as0",
+      authDomain: "musiki-test.firebaseapp.com",
+      projectId: "musiki-test",
+      storageBucket: "musiki-test.firebasestorage.app",
+      messagingSenderId: "179608306345",
+      appId: "1:179608306345:web:a4bea18a80f7edf3119fb8",
+      measurementId: "G-E3WH78X66D"
+    };
+
+    // Önceki quiz uygulamasından tamamen bağımsız koleksiyon adları
+    const COL_SESSIONS = "sifanin_sesi_sessions";
+    const COL_PARTICIPANTS = "sifanin_sesi_participants";
+
+    const ALLOWED_CLASSES = ["11A", "11B", "11C", "11D", "11AFL", "11BFL"];
+    const TEACHER_PIN = "1453";
+
+    function getClassSessionDocId(classCode) {
+      return `class_${String(classCode || "").trim().toUpperCase()}`;
+    }
+
+    // Makam eşleştirmeleri öğretmen açıklama butonuna basana kadar öğrenci istemcisine gönderilmez
+    const MAKAM_CATALOG = [
+      { index: 0, code: "Kayıt A", realName: "Rast" },
+      { index: 1, code: "Kayıt B", realName: "Uşşak" },
+      { index: 2, code: "Kayıt C", realName: "Nihavend" },
+      { index: 3, code: "Kayıt D", realName: "Hicaz" }
+    ];
+
+    const EMOTIONS = [
+      { key: "huzur", label: "Huzur" },
+      { key: "huzun", label: "Hüzün" },
+      { key: "nese", label: "Neşe" },
+      { key: "enerji", label: "Enerji" },
+      { key: "gerginlik", label: "Gerginlik" }
+    ];
+
+    const FINAL_QUESTIONS = [
+      { key: "replay", label: "En çok hangi kaydı tekrar dinlemek isterdin?" },
+      { key: "relax", label: "Hangi kayıt seni en çok rahatlattı?" },
+      { key: "surprise", label: "Hangi kayıt seni en çok şaşırttı?" }
+    ];
+
+    const STORAGE_KEY = "sifanin_sesi_student_state_v2";
+
+    function formatMMSS(totalSec) {
+      const safe = Math.max(0, Math.floor(totalSec));
+      const m = String(Math.floor(safe / 60)).padStart(2, "0");
+      const s = String(safe % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    class SifaninSesiApp {
+      constructor() {
+        this.fbApp = null;
+        this.auth = null;
+        this.db = null;
+        this.currentUser = null;
+        this.isFirebaseReady = false;
+
+        // Öğrenci durumu
+        this.studentState = {
+          sessionId: "",
+          studentClass: "",
+          currentStep: 0, // 0..3: Kayıt A..D, 4: Son Sorular, 5: Tamamlandı
+          subStage: "listening", // "listening" | "rating"
+          ratings: {}, // { "0": { huzur: 4, ... }, ... }
+          finalAnswers: {}, // { replay: "A", relax: "B", surprise: "D" }
+          completed: false
+        };
+        this.latestSessionData = null;
+        this.tempCurrentRatings = {};
+        this.tempFinalAnswers = {};
+        this.studentSessionUnsub = null;
+        this.studentCountdownTimer = null;
+
+        // Öğretmen durumu
+        this.isTeacherLoggedIn = false;
+        this.allSessions = [];
+        this.allParticipants = [];
+        this.selectedSessionId = null;
+        this.teacherSessionsUnsub = null;
+        this.teacherParticipantsUnsub = null;
+        this.teacherCountdownTimer = null;
+        this.charts = {};
+
+        this.bindStaticEvents();
+        this.checkUrlParamsAndRestoreState();
+        this.initFirebase();
+      }
+
+      // =========================================================
+      // FIREBASE BAĞLANTISI VE KİMLİK DOĞRULAMA
+      // =========================================================
+      async initFirebase() {
+        try {
+          this.fbApp = initializeApp(FIREBASE_CONFIG);
+          this.auth = getAuth(this.fbApp);
+          this.db = getFirestore(this.fbApp);
+
+          onAuthStateChanged(this.auth, (user) => {
+            this.currentUser = user;
+            this.isFirebaseReady = true;
+            this.updateConnectionBadge(true);
+          });
+
+          if (!this.auth.currentUser) {
+            await signInAnonymously(this.auth);
+          }
+
+          if (this.studentState.studentClass) {
+            this.resumeStudentSession();
+          }
+        } catch (err) {
+          console.error("Firebase başlatma hatası:", err);
+          this.updateConnectionBadge(false);
+          this.showToast(`Firebase bağlantısı kurulamadı: ${err.code || err.message}`, "error");
+        }
+      }
+
+      updateConnectionBadge(connected) {
+        const dot = document.getElementById("firebase-status-dot");
+        const txt = document.getElementById("firebase-status-text");
+        if (!dot || !txt) return;
+        if (connected) {
+          dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+          txt.textContent = "Canlı Bağlantı Aktif";
+        } else {
+          dot.className = "w-2 h-2 rounded-full bg-red-500";
+          txt.textContent = "Bağlantı Hatası";
+        }
+      }
+
+      bindStaticEvents() {
+        document.getElementById("student-join-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          this.handleStudentJoin();
+        });
+
+        document.getElementById("teacher-auth-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          this.handleTeacherLogin();
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && document.body.classList.contains("presentation-active")) {
+            this.togglePresentationMode(false);
+          }
+        });
+      }
+
+      checkUrlParamsAndRestoreState() {
+        const params = new URLSearchParams(window.location.search);
+        const urlClass = (params.get("sinif") || "").trim().toUpperCase();
+
+        // Yerel depolamadan önceki öğrenci durumunu yükle
+        try {
+          const savedRaw = localStorage.getItem(STORAGE_KEY);
+          if (savedRaw) {
+            const parsed = JSON.parse(savedRaw);
+            if (parsed && parsed.studentClass) {
+              this.studentState = {
+                sessionId: parsed.sessionId || getClassSessionDocId(parsed.studentClass),
+                studentClass: parsed.studentClass || "",
+                currentStep: Number(parsed.currentStep ?? 0),
+                subStage: parsed.subStage || "listening",
+                ratings: parsed.ratings || {},
+                finalAnswers: parsed.finalAnswers || {},
+                completed: Boolean(parsed.completed)
+              };
+            }
+          }
+        } catch (_) {}
+
+        if (urlClass && ALLOWED_CLASSES.includes(urlClass)) {
+          this.selectStudentClass(urlClass);
+          const targetSessionId = getClassSessionDocId(urlClass);
+          if (this.studentState.studentClass && this.studentState.studentClass !== urlClass) {
+            this.studentState = {
+              sessionId: targetSessionId,
+              studentClass: urlClass,
+              currentStep: 0,
+              subStage: "listening",
+              ratings: {},
+              finalAnswers: {},
+              completed: false
+            };
+            this.persistStudentState();
+          }
+        } else if (this.studentState.studentClass && ALLOWED_CLASSES.includes(this.studentState.studentClass)) {
+          this.selectStudentClass(this.studentState.studentClass);
+        }
+      }
+
+      persistStudentState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(this.studentState));
+        } catch (_) {}
+      }
+
+      // =========================================================
+      // EKRAN NAVİGASYONU
+      // =========================================================
+      hideAllViews() {
+        [
+          "view-student-entry",
+          "view-student-experience",
+          "view-teacher-login",
+          "view-teacher-dashboard"
+        ].forEach((id) => document.getElementById(id).classList.add("hidden"));
+      }
+
+      handleBrandClick() {
+        if (this.isTeacherLoggedIn) {
+          this.showTeacherDashboard();
+        } else if (this.studentState.studentClass) {
+          this.resumeStudentSession();
+        } else {
+          this.showStudentEntry();
+        }
+      }
+
+      showStudentEntry() {
+        this.hideAllViews();
+        document.getElementById("view-student-entry").classList.remove("hidden");
+      }
+
+      toggleTeacherView() {
+        const dashVisible = !document.getElementById("view-teacher-dashboard").classList.contains("hidden");
+        const loginVisible = !document.getElementById("view-teacher-login").classList.contains("hidden");
+
+        if (dashVisible || loginVisible) {
+          if (this.studentState.studentClass) {
+            this.resumeStudentSession();
+          } else {
+            this.showStudentEntry();
+          }
+          return;
+        }
+
+        if (this.isTeacherLoggedIn) {
+          this.showTeacherDashboard();
+        } else {
+          this.hideAllViews();
+          document.getElementById("view-teacher-login").classList.remove("hidden");
+        }
+      }
+
+      selectStudentClass(classCode) {
+        if (!ALLOWED_CLASSES.includes(classCode)) return;
+        document.getElementById("selected-student-class").value = classCode;
+        document.querySelectorAll(".class-choice-btn").forEach((btn) => {
+          const isMatch = btn.getAttribute("data-class") === classCode;
+          btn.className = isMatch
+            ? "class-choice-btn py-3.5 rounded-2xl border-2 border-navyDeep bg-navyDeep text-goldAccent font-extrabold text-sm sm:text-base shadow transition"
+            : "class-choice-btn py-3.5 rounded-2xl border-2 border-borderWarm bg-white hover:border-petrol font-bold text-sm sm:text-base text-navyDeep transition";
+        });
+      }
+
+      async handleStudentJoin() {
+        if (!this.db || !this.auth) {
+          this.showToast("Veritabanı bağlantısı henüz hazır değil. Lütfen birkaç saniye bekleyiniz.", "warning");
+          return;
+        }
+
+        const studentClass = document.getElementById("selected-student-class").value;
+        if (!ALLOWED_CLASSES.includes(studentClass)) {
+          this.showToast("Lütfen sınıfınızı seçiniz.", "warning");
+          return;
+        }
+
+        const sessionDocId = getClassSessionDocId(studentClass);
+        const btn = document.getElementById("btn-start-experience");
+        btn.disabled = true;
+
+        try {
+          if (!this.auth.currentUser) {
+            await signInAnonymously(this.auth);
+          }
+
+          if (this.studentState.studentClass !== studentClass || this.studentState.sessionId !== sessionDocId) {
+            this.studentState = {
+              sessionId: sessionDocId,
+              studentClass: studentClass,
+              currentStep: 0,
+              subStage: "listening",
+              ratings: {},
+              finalAnswers: {},
+              completed: false
+            };
+          }
+          this.persistStudentState();
+
+          const uid = this.auth.currentUser.uid;
+          const participantDocId = `${sessionDocId}_${uid}`;
+          const partRef = doc(this.db, COL_PARTICIPANTS, participantDocId);
+
+          // Öğretmen oturum açmamış olsa bile öğrenci doğrudan kendi kaydını oluşturur
+          await setDoc(
+            partRef,
+            {
+              sessionId: sessionDocId,
+              uid: uid,
+              studentClass: studentClass,
+              ratings: this.studentState.ratings || {},
+              finalAnswers: this.studentState.finalAnswers || {},
+              completed: Boolean(this.studentState.completed),
+              updatedAt: serverTimestamp()
+            },
+            { merge: true }
+          );
+
+          // Bulutta daha önceden kaydedilmiş aşama varsa geri yükle
+          try {
+            const existingPart = await getDoc(partRef);
+            if (existingPart.exists()) {
+              const cloudData = existingPart.data();
+              this.studentState.ratings = cloudData.ratings || this.studentState.ratings;
+              this.studentState.finalAnswers = cloudData.finalAnswers || this.studentState.finalAnswers;
+              this.studentState.completed = Boolean(cloudData.completed);
+              this.recalculateSelfStep();
+              this.persistStudentState();
+            }
+          } catch (_) {}
+
+          this.resumeStudentSession();
+        } catch (err) {
+          console.error("Katılım hatası:", err);
+          if (err?.code === "permission-denied") {
+            this.showToast("Firestore kuralları henüz yayınlanmamış. Öğretmen Paneli > Firestore Kuralları bölümünden kuralı yayınlayın.", "error");
+          } else {
+            this.showToast(`Deneyime başlanamadı: ${err.code || err.message}`, "error");
+          }
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      recalculateSelfStep() {
+        if (this.studentState.completed) {
+          this.studentState.currentStep = 5;
+          return;
+        }
+        for (let i = 0; i < 4; i++) {
+          if (!this.studentState.ratings[String(i)]) {
+            this.studentState.currentStep = i;
+            return;
+          }
+        }
+        this.studentState.currentStep = 4;
+      }
+
+      goToSelfRatingStep() {
+        this.studentState.subStage = "rating";
+        this.persistStudentState();
+        this.renderSelfPacedStudentScreen();
+      }
+
+      async resumeStudentSession() {
+        if (!this.db || !this.auth || !this.studentState.studentClass) return;
+
+        try {
+          if (!this.auth.currentUser) {
+            await signInAnonymously(this.auth);
+          }
+        } catch (authErr) {
+          console.error("Anonim kimlik doğrulama hatası:", authErr);
+          this.showToast("Firebase Authentication'da 'Anonymous' girişi etkinleştirin.", "error");
+          return;
+        }
+
+        const sessionDocId = getClassSessionDocId(this.studentState.studentClass);
+        this.studentState.sessionId = sessionDocId;
+        this.recalculateSelfStep();
+
+        this.hideAllViews();
+        document.getElementById("view-student-experience").classList.remove("hidden");
+        document.getElementById("student-badge-info").textContent = `Sınıf: ${this.studentState.studentClass}`;
+
+        // Öğrenci akışını beklemeden hemen kendi ekranını aç
+        this.renderSelfPacedStudentScreen();
+
+        // Arka planda sadece öğretmenin "Makam İsimlerini Açıkla" komutunu dinle
+        if (this.studentSessionUnsub) {
+          this.studentSessionUnsub();
+        }
+
+        const sessionRef = doc(this.db, COL_SESSIONS, sessionDocId);
+        this.studentSessionUnsub = onSnapshot(
+          sessionRef,
+          (snap) => {
+            this.latestSessionData = snap.exists() ? snap.data() : null;
+            this.renderSelfPacedStudentScreen();
+          },
+          () => {
+            // Oturum dokümanı henüz oluşturulmamışsa öğrenci akışı kesintisiz devam eder
+          }
+        );
+      }
+
+      renderSelfPacedStudentScreen() {
+        const step = Number(this.studentState.currentStep ?? 0);
+        const subStage = this.studentState.subStage || "listening";
+        const recIdx = Math.min(3, Math.max(0, step));
+        const recLabel = MAKAM_CATALOG[recIdx]?.code || "Kayıt A";
+        const makamsRevealed = Boolean(this.latestSessionData?.makamsRevealed);
+
+        // Üst 4 aşamalı ilerleme çubuğunu güncelle
+        document.querySelectorAll("#student-progress-steps .step-pill").forEach((pill, idx) => {
+          const isRated = Boolean(this.studentState.ratings[String(idx)]);
+          const isCurrent = idx === step && step < 4;
+
+          if (isCurrent) {
+            pill.className = "step-pill rounded-xl py-2 px-2 text-center border-2 border-navyDeep bg-navyDeep text-goldAccent text-xs font-extrabold transition";
+          } else if (isRated) {
+            pill.className = "step-pill rounded-xl py-2 px-2 text-center border border-petrol bg-petrol/15 text-petrol text-xs font-bold transition";
+          } else {
+            pill.className = "step-pill rounded-xl py-2 px-2 text-center border border-borderWarm bg-offWhite text-xs font-bold text-navyLight transition";
+          }
+        });
+
+        // Makam isimleri açıklandıysa sonuç ekranındaki gizli kutuyu aç
+        const revealedBox = document.getElementById("student-revealed-makams-box");
+        if (revealedBox) {
+          revealedBox.classList.toggle("hidden", !makamsRevealed);
+        }
+
+        [
+          "student-state-listening",
+          "student-state-rating",
+          "student-state-final-questions",
+          "student-state-completed"
+        ].forEach((id) => document.getElementById(id).classList.add("hidden"));
+
+        // 1. Tamamlandı ekranı
+        if (step >= 5 || this.studentState.completed) {
+          document.getElementById("student-stage-label").textContent = "Deneyim Tamamlandı";
+          document.getElementById("student-state-completed").classList.remove("hidden");
+          return;
+        }
+
+        // 2. Son karşılaştırma soruları
+        if (step === 4) {
+          document.getElementById("student-stage-label").textContent = "Son Karşılaştırma Soruları";
+          document.getElementById("student-state-final-questions").classList.remove("hidden");
+          this.renderFinalQuestionsForm();
+          return;
+        }
+
+        // 3. Kayıt A..D: Dinleme veya Değerlendirme
+        if (subStage === "rating") {
+          document.getElementById("student-stage-label").textContent = `${recLabel} Değerlendirmesi (${recIdx + 1}/4)`;
+          document.getElementById("student-state-rating").classList.remove("hidden");
+          document.getElementById("rating-record-tag").textContent = `${recLabel} Değerlendirmesi`;
+          this.renderEmotionRatingForm(recIdx);
+        } else {
+          document.getElementById("student-stage-label").textContent = `${recLabel} Dinleme (${recIdx + 1}/4)`;
+          document.getElementById("student-state-listening").classList.remove("hidden");
+          document.getElementById("listening-record-badge").textContent = `${recLabel} • ${recIdx + 1}. Aşama`;
+          document.getElementById("listening-title").textContent = `${recLabel} Dinleniyor`;
+          document.getElementById("listening-subtitle").textContent =
+            "Sınıfta dinletilen esere odaklanınız. Dinleme tamamlandığında aşağıdaki butona basarak duygularınızı değerlendirebilirsiniz.";
+        }
+      }
+
+      renderEmotionRatingForm(recIdx) {
+        if (!this.tempCurrentRatings[recIdx]) {
+          this.tempCurrentRatings[recIdx] = {};
+        }
+        const currentValues = this.tempCurrentRatings[recIdx];
+        const container = document.getElementById("emotions-rating-list");
+
+        container.innerHTML = EMOTIONS.map((em) => {
+          const selectedVal = currentValues[em.key] || 0;
+          const buttonsHtml = [1, 2, 3, 4, 5]
+            .map((score) => {
+              const isSelected = selectedVal === score;
+              const cls = isSelected
+                ? "bg-navyDeep text-goldAccent border-navyDeep shadow-md scale-[1.03]"
+                : "bg-white hover:bg-offWhite text-navyDeep border-borderWarm hover:border-petrol";
+              return `
+                <button
+                  type="button"
+                  onclick="app.setEmotionScore(${recIdx}, '${em.key}', ${score})"
+                  class="h-12 sm:h-14 rounded-2xl border-2 font-extrabold text-base sm:text-lg transition ${cls}"
+                >
+                  ${score}
+                </button>
+              `;
+            })
+            .join("");
+
+          return `
+            <div class="p-4 rounded-2xl bg-offWhite/80 border border-borderWarm space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-base text-navyDeep">${em.label}</span>
+                <span class="text-xs font-semibold text-petrol">${selectedVal ? `Seçilen: ${selectedVal} / 5` : "Seçim yapınız"}</span>
+              </div>
+              <div class="grid grid-cols-5 gap-2">
+                ${buttonsHtml}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      setEmotionScore(recIdx, emotionKey, score) {
+        if (!this.tempCurrentRatings[recIdx]) {
+          this.tempCurrentRatings[recIdx] = {};
+        }
+        this.tempCurrentRatings[recIdx][emotionKey] = score;
+        this.renderEmotionRatingForm(recIdx);
+      }
+
+      async submitCurrentRecordRating() {
+        const recIdx = Number(this.studentState.currentStep ?? 0);
+        if (recIdx < 0 || recIdx > 3) return;
+        const recKey = String(recIdx);
+        const values = this.tempCurrentRatings[recIdx] || {};
+
+        for (const em of EMOTIONS) {
+          if (!values[em.key] || values[em.key] < 1 || values[em.key] > 5) {
+            this.showToast(`Lütfen "${em.label}" duygusu için 1–5 arası bir puan seçiniz.`, "warning");
+            return;
+          }
+        }
+
+        const btn = document.getElementById("btn-submit-record-rating");
+        btn.disabled = true;
+
+        try {
+          const uid = this.auth.currentUser.uid;
+          const partRef = doc(this.db, COL_PARTICIPANTS, `${this.studentState.sessionId}_${uid}`);
+
+          this.studentState.ratings[recKey] = { ...values };
+          this.studentState.currentStep = recIdx + 1;
+          this.studentState.subStage = "listening";
+          this.persistStudentState();
+
+          await updateDoc(partRef, {
+            [`ratings.${recKey}`]: { ...values },
+            updatedAt: serverTimestamp()
+          });
+
+          this.showToast(`${MAKAM_CATALOG[recIdx].code} değerlendirmeniz kaydedildi.`, "success");
+          this.renderSelfPacedStudentScreen();
+        } catch (err) {
+          console.error("Değerlendirme gönderim hatası:", err);
+          this.showToast(`Değerlendirme kaydedilemedi: ${err.code || err.message}`, "error");
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      renderFinalQuestionsForm() {
+        const container = document.getElementById("final-questions-container");
+        const choices = ["A", "B", "C", "D"];
+
+        container.innerHTML = FINAL_QUESTIONS.map((q) => {
+          const selected = this.tempFinalAnswers[q.key] || "";
+          const btns = choices
+            .map((letter) => {
+              const isSel = selected === letter;
+              const cls = isSel
+                ? "bg-navyDeep text-goldAccent border-navyDeep shadow"
+                : "bg-white hover:bg-offWhite text-navyDeep border-borderWarm hover:border-petrol";
+              return `
+                <button
+                  type="button"
+                  onclick="app.setFinalChoice('${q.key}', '${letter}')"
+                  class="py-3.5 rounded-2xl border-2 font-extrabold text-sm sm:text-base transition ${cls}"
+                >
+                  Kayıt ${letter}
+                </button>
+              `;
+            })
+            .join("");
+
+          return `
+            <div class="p-4 rounded-2xl bg-offWhite/80 border border-borderWarm space-y-3">
+              <p class="font-bold text-sm sm:text-base text-navyDeep">${q.label}</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                ${btns}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      setFinalChoice(qKey, letter) {
+        this.tempFinalAnswers[qKey] = letter;
+        this.renderFinalQuestionsForm();
+      }
+
+      async submitFinalReflection() {
+        for (const q of FINAL_QUESTIONS) {
+          if (!this.tempFinalAnswers[q.key]) {
+            this.showToast(`Lütfen "${q.label}" sorusunu yanıtlayınız.`, "warning");
+            return;
+          }
+        }
+
+        const btn = document.getElementById("btn-submit-final");
+        btn.disabled = true;
+
+        try {
+          const uid = this.auth.currentUser.uid;
+          const partRef = doc(this.db, COL_PARTICIPANTS, `${this.studentState.sessionId}_${uid}`);
+
+          this.studentState.finalAnswers = { ...this.tempFinalAnswers };
+          this.studentState.completed = true;
+          this.studentState.currentStep = 5;
+          this.persistStudentState();
+
+          await updateDoc(partRef, {
+            finalAnswers: { ...this.tempFinalAnswers },
+            completed: true,
+            completedAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          });
+
+          this.renderSelfPacedStudentScreen();
+          this.showToast("Deneyiminiz başarıyla tamamlandı.", "success");
+        } catch (err) {
+          console.error("Son değerlendirme hatası:", err);
+          this.showToast(`Gönderim sırasında hata oluştu: ${err.code || err.message}`, "error");
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      // =========================================================
+      // ÖĞRETMEN ŞİFRE GİRİŞİ (1453) & PANEL YÖNETİMİ
+      // =========================================================
+      async handleTeacherLogin() {
+        const enteredPin = document.getElementById("teacher-pin").value.trim();
+        if (!enteredPin) return;
+
+        const btn = document.getElementById("btn-teacher-submit");
+        btn.disabled = true;
+
+        try {
+          if (enteredPin !== TEACHER_PIN) {
+            this.showToast("Hatalı öğretmen şifresi girdiniz.", "error");
+            return;
+          }
+
+          if (!this.auth.currentUser) {
+            await signInAnonymously(this.auth);
+          }
+
+          this.isTeacherLoggedIn = true;
+          document.getElementById("teacher-pin").value = "";
+          document.getElementById("teacher-user-label").textContent = "Yetkili Öğretmen (Anonim Firestore Bağlantısı)";
+          document.getElementById("btn-nav-teacher-label").textContent = "Öğretmen Paneli (Aktif)";
+          this.showTeacherDashboard();
+          this.showToast("Öğretmen paneline giriş yapıldı.", "success");
+        } catch (err) {
+          console.error("Öğretmen giriş hatası:", err);
+          this.showToast(`Giriş sırasında hata oluştu: ${err.code || err.message}`, "error");
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      async logoutTeacher() {
+        try {
+          if (this.teacherSessionsUnsub) this.teacherSessionsUnsub();
+          if (this.teacherParticipantsUnsub) this.teacherParticipantsUnsub();
+          await signOut(this.auth);
+          await signInAnonymously(this.auth);
+          this.isTeacherLoggedIn = false;
+          document.getElementById("btn-nav-teacher-label").textContent = "Öğretmen Paneli";
+          this.togglePresentationMode(false);
+          this.showStudentEntry();
+          this.showToast("Öğretmen oturumu kapatıldı.", "info");
+        } catch (err) {
+          console.error("Çıkış hatası:", err);
+        }
+      }
+
+      showTeacherDashboard() {
+        this.hideAllViews();
+        document.getElementById("view-teacher-dashboard").classList.remove("hidden");
+        this.subscribeTeacherData();
+      }
+
+      subscribeTeacherData() {
+        if (!this.db) return;
+
+        if (this.teacherSessionsUnsub) this.teacherSessionsUnsub();
+        if (this.teacherParticipantsUnsub) this.teacherParticipantsUnsub();
+
+        this.teacherSessionsUnsub = onSnapshot(
+          collection(this.db, COL_SESSIONS),
+          (snap) => {
+            const list = [];
+            snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+            list.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+            this.allSessions = list;
+
+            if (!this.selectedSessionId && list.length > 0) {
+              this.selectedSessionId = list[0].id;
+            }
+            this.renderSessionsSidebar();
+            this.renderActiveSessionController();
+            this.renderAllAnalytics();
+          },
+          (err) => {
+            console.error("Oturumlar okunamadı:", err);
+            this.showToast(`Yetki veya bağlantı hatası: ${err.code || err.message}`, "error");
+          }
+        );
+
+        this.teacherParticipantsUnsub = onSnapshot(
+          collection(this.db, COL_PARTICIPANTS),
+          (snap) => {
+            const list = [];
+            snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+            this.allParticipants = list;
+            this.renderActiveSessionController();
+            this.renderAllAnalytics();
+          },
+          (err) => {
+            console.error("Katılımcılar okunamadı:", err);
+          }
+        );
+      }
+
+      async createOrOpenClassSession() {
+        const className = document.getElementById("new-session-class").value;
+        const note = document.getElementById("new-session-note").value.trim();
+        const docId = getClassSessionDocId(className);
+
+        try {
+          if (!this.auth.currentUser) {
+            await signInAnonymously(this.auth);
+          }
+
+          const existingRef = doc(this.db, COL_SESSIONS, docId);
+          const existingSnap = await getDoc(existingRef);
+
+          if (!existingSnap.exists()) {
+            await setDoc(existingRef, {
+              className: className,
+              title: note || `${className} Musiki Deneyimi`,
+              currentRecordIndex: 0,
+              stage: "waiting",
+              timerEndMs: 0,
+              makamsRevealed: false,
+              createdAtMs: Date.now(),
+              createdAt: serverTimestamp()
+            });
+            this.showToast(`${className} sınıfı için oturum oluşturuldu.`, "success");
+          } else {
+            if (note) {
+              await updateDoc(existingRef, { title: note });
+            }
+            this.showToast(`${className} sınıf oturumu açıldı.`, "info");
+          }
+
+          document.getElementById("new-session-note").value = "";
+          this.selectedSessionId = docId;
+          this.renderSessionsSidebar();
+          this.renderActiveSessionController();
+          this.renderAllAnalytics();
+        } catch (err) {
+          console.error("Sınıf oturumu oluşturma hatası:", err);
+          this.showToast(`Sınıf oturumu açılamadı: ${err.code || err.message}`, "error");
+        }
+      }
+
+      selectSessionForControl(sessionId) {
+        this.selectedSessionId = sessionId;
+        this.renderSessionsSidebar();
+        this.renderActiveSessionController();
+        this.renderAllAnalytics();
+      }
+
+      renderSessionsSidebar() {
+        const container = document.getElementById("past-sessions-list");
+        document.getElementById("sessions-count-badge").textContent = String(this.allSessions.length);
+
+        if (this.allSessions.length === 0) {
+          container.innerHTML = `<p class="text-xs text-navyLight py-4 text-center">Henüz sınıf oturumu açılmadı.</p>`;
+          return;
+        }
+
+        container.innerHTML = this.allSessions
+          .map((s) => {
+            const isSelected = s.id === this.selectedSessionId;
+            const partCount = this.allParticipants.filter((p) => p.sessionId === s.id).length;
+            const dateStr = s.createdAtMs
+              ? new Date(s.createdAtMs).toLocaleDateString("tr-TR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
+              : "";
+            const cls = isSelected
+              ? "bg-navyDeep text-offWhite border-navyDeep shadow"
+              : "bg-white hover:bg-offWhite text-navyDeep border-borderWarm";
+
+            return `
+              <button
+                type="button"
+                onclick="app.selectSessionForControl('${s.id}')"
+                class="w-full text-left p-3.5 rounded-2xl border transition flex items-center justify-between gap-2 ${cls}"
+              >
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-extrabold text-xs px-2.5 py-0.5 rounded bg-goldAccent text-navyDeep">${s.className}</span>
+                  </div>
+                  <p class="text-xs font-semibold mt-1 opacity-90">${this.escapeHtml(s.title || "")}</p>
+                  <p class="text-[10px] opacity-70 mt-0.5">${dateStr}</p>
+                </div>
+                <div class="text-right">
+                  <span class="block text-sm font-extrabold">${partCount}</span>
+                  <span class="text-[10px] opacity-75">Katılımcı</span>
+                </div>
+              </button>
+            `;
+          })
+          .join("");
+      }
+
+      renderActiveSessionController() {
+        const session = this.allSessions.find((s) => s.id === this.selectedSessionId);
+        const placeholder = document.getElementById("no-active-session-placeholder");
+        const controller = document.getElementById("active-session-controller");
+
+        if (!session) {
+          placeholder.classList.remove("hidden");
+          controller.classList.add("hidden");
+          return;
+        }
+
+        placeholder.classList.add("hidden");
+        controller.classList.remove("hidden");
+
+        const sessionParticipants = this.allParticipants.filter((p) => p.sessionId === session.id);
+        const recIdx = Number(session.currentRecordIndex ?? 0);
+        const stage = session.stage || "waiting";
+
+        let respondedCount = 0;
+        if (stage === "final_questions" || stage === "completed") {
+          respondedCount = sessionParticipants.filter((p) => Boolean(p.completed)).length;
+        } else {
+          respondedCount = sessionParticipants.filter((p) => p.ratings && Boolean(p.ratings[String(recIdx)])).length;
+        }
+
+        const stageNames = {
+          waiting: "Beklemede",
+          listening: "Dinleme (90 Sn)",
+          rating: "Duygu Değerlendirmesi Açık",
+          final_questions: "Son Karşılaştırma Soruları",
+          completed: "Etkinlik Tamamlandı"
+        };
+
+        document.getElementById("ctrl-session-class").textContent = session.className;
+        document.getElementById("ctrl-session-status-badge").textContent = stageNames[stage] || stage;
+        document.getElementById("ctrl-session-title").textContent = session.title || `${session.className} Oturumu`;
+        document.getElementById("ctrl-live-participants").textContent = String(sessionParticipants.length);
+        document.getElementById("ctrl-stage-responses").textContent = `${respondedCount} / ${sessionParticipants.length}`;
+
+        const revealBtn = document.getElementById("btn-reveal-makams");
+        const presRevealBtn = document.getElementById("btn-presentation-reveal");
+        if (session.makamsRevealed) {
+          revealBtn.textContent = "✓ Makam İsimleri Açıklandı";
+          if (presRevealBtn) presRevealBtn.textContent = "✓ Makamlar Açıklandı";
+        } else {
+          revealBtn.textContent = "🔓 Makam İsimlerini Açıkla";
+          if (presRevealBtn) presRevealBtn.textContent = "Makam İsimlerini Açıkla";
+        }
+
+        document.querySelectorAll("#teacher-record-selector .rec-status-card").forEach((card, idx) => {
+          const isCurrent = idx === recIdx && !["final_questions", "completed"].includes(stage);
+          const m = MAKAM_CATALOG[idx];
+          card.innerHTML = `
+            <span class="block font-extrabold text-sm ${isCurrent ? "text-goldAccent" : "text-navyDeep"}">${m.code}</span>
+            <span class="text-[11px] ${isCurrent ? "text-offWhite/85" : "text-navyLight"}">${m.realName}</span>
+          `;
+          card.className = isCurrent
+            ? "rec-status-card p-3 rounded-2xl border-2 border-navyDeep bg-navyDeep text-center shadow"
+            : "rec-status-card p-3 rounded-2xl border border-borderWarm bg-offWhite text-center";
+        });
+
+        const qrContainer = document.getElementById("session-qrcode-container");
+        if (qrContainer.getAttribute("data-rendered-session") !== session.id) {
+          qrContainer.innerHTML = "";
+          const joinUrl = this.buildJoinUrl(session);
+          new QRCode(qrContainer, {
+            text: joinUrl,
+            width: 176,
+            height: 176,
+            colorDark: "#17283D",
+            colorLight: "#FFFFFF",
+            correctLevel: QRCode.CorrectLevel.M
+          });
+          qrContainer.setAttribute("data-rendered-session", session.id);
+        }
+
+        if (this.teacherCountdownTimer) {
+          clearInterval(this.teacherCountdownTimer);
+          this.teacherCountdownTimer = null;
+        }
+        const clockEl = document.getElementById("teacher-countdown-display");
+        if (stage === "listening" && session.timerEndMs) {
+          const tick = () => {
+            const rem = Math.max(0, Math.ceil((session.timerEndMs - Date.now()) / 1000));
+            clockEl.textContent = formatMMSS(rem);
+          };
+          tick();
+          this.teacherCountdownTimer = setInterval(tick, 500);
+        } else {
+          clockEl.textContent = "01:30";
+        }
+      }
+
+      buildJoinUrl(session) {
+        const base = `${window.location.origin}${window.location.pathname}`;
+        return `${base}?sinif=${encodeURIComponent(session.className)}`;
+      }
+
+      switchTeacherTab(tab) {
+        const isSession = tab === "session";
+        document.getElementById("teacher-session-section").classList.toggle("hidden", !isSession);
+        document.getElementById("teacher-analytics-section").classList.toggle("hidden", isSession);
+
+        document.getElementById("btn-tab-session").className = isSession
+          ? "px-5 py-3 rounded-2xl bg-navyDeep text-goldAccent font-bold text-sm shadow transition"
+          : "px-5 py-3 rounded-2xl bg-white text-navyDeep hover:bg-offWhite border border-borderWarm font-bold text-sm transition";
+
+        document.getElementById("btn-tab-analytics").className = !isSession
+          ? "px-5 py-3 rounded-2xl bg-navyDeep text-goldAccent font-bold text-sm shadow transition"
+          : "px-5 py-3 rounded-2xl bg-white text-navyDeep hover:bg-offWhite border border-borderWarm font-bold text-sm transition";
+
+        if (!isSession) {
+          this.renderAllAnalytics();
+        }
+      }
+
+      togglePresentationMode(enable) {
+        if (enable) {
+          this.switchTeacherTab("analytics");
+          document.body.classList.add("presentation-active");
+          this.renderAllAnalytics();
+        } else {
+          document.body.classList.remove("presentation-active");
+        }
+      }
+
+      copySessionJoinLink() {
+        const session = this.allSessions.find((s) => s.id === this.selectedSessionId);
+        if (!session) return;
+        const url = this.buildJoinUrl(session);
+        const temp = document.createElement("textarea");
+        temp.value = url;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+        this.showToast("Sınıf katılım bağlantısı panoya kopyalandı.", "success");
+      }
+
+      downloadSessionQrPng() {
+        const session = this.allSessions.find((s) => s.id === this.selectedSessionId);
+        if (!session) return;
+        const canvas = document.querySelector("#session-qrcode-container canvas");
+        const img = document.querySelector("#session-qrcode-container img");
+        const dataUrl = canvas ? canvas.toDataURL("image/png") : img ? img.src : null;
+        if (!dataUrl) {
+          this.showToast("Karekod görseli hazırlanamadı.", "error");
+          return;
+        }
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = `Sifanin_Sesi_${session.className}_QR.png`;
+        a.click();
+        this.showToast("Karekod PNG olarak indirildi.", "success");
+      }
+
+      // =========================================================
+      // OTURUM AKIŞ KONTROL KOMUTLARI
+      // =========================================================
+      async updateActiveSession(payload) {
+        if (!this.selectedSessionId) return;
+        try {
+          await updateDoc(doc(this.db, COL_SESSIONS, this.selectedSessionId), payload);
+        } catch (err) {
+          console.error("Oturum güncelleme hatası:", err);
+          this.showToast(`İşlem gerçekleştirilemedi: ${err.code || err.message}`, "error");
+        }
+      }
+
+      async controlStartListening() {
+        const timerEndMs = Date.now() + 90 * 1000;
+        await this.updateActiveSession({
+          stage: "listening",
+          timerEndMs: timerEndMs
+        });
+        this.showToast("90 saniyelik dinleme sayacı başlatıldı.", "success");
+      }
+
+      async controlOpenRating() {
+        await this.updateActiveSession({
+          stage: "rating",
+          timerEndMs: 0
+        });
+        this.showToast("Öğrenci ekranlarında duygu değerlendirme formu açıldı.", "success");
+      }
+
+      async controlNextRecord() {
+        const session = this.allSessions.find((s) => s.id === this.selectedSessionId);
+        if (!session) return;
+        const current = Number(session.currentRecordIndex ?? 0);
+        if (current < 3) {
+          await this.updateActiveSession({
+            currentRecordIndex: current + 1,
+            stage: "waiting",
+            timerEndMs: 0
+          });
+          this.showToast(`${MAKAM_CATALOG[current + 1].code} aşamasına geçildi.`, "info");
+        } else {
+          await this.controlOpenFinalQuestions();
+        }
+      }
+
+      async controlOpenFinalQuestions() {
+        await this.updateActiveSession({
+          stage: "final_questions",
+          timerEndMs: 0
+        });
+        this.showToast("Son karşılaştırma soruları öğrenci ekranlarına gönderildi.", "success");
+      }
+
+      async controlFinishSession() {
+        await this.updateActiveSession({
+          stage: "completed",
+          timerEndMs: 0
+        });
+        this.showToast("Etkinlik sonlandırıldı.", "info");
+      }
+
+      async revealMakamNames() {
+        if (!this.selectedSessionId) return;
+        await this.updateActiveSession({
+          makamsRevealed: true
+        });
+        this.showToast("Makam isimleri (Rast, Uşşak, Nihavend, Hicaz) açıklandı!", "success");
+      }
+
+      // =========================================================
+      // SONUÇ VE ANALİZ PANELİ (10 GRAFİK + EXCEL)
+      // =========================================================
+      getAnalyticsDataset() {
+        const scope = document.getElementById("analytics-scope-select")?.value || "ACTIVE_SESSION";
+        const activeSession = this.allSessions.find((s) => s.id === this.selectedSessionId) || null;
+
+        if (scope === "ACTIVE_SESSION" && activeSession) {
+          return {
+            participants: this.allParticipants.filter((p) => p.sessionId === activeSession.id),
+            revealed: Boolean(activeSession.makamsRevealed),
+            title: `${activeSession.className}`
+          };
+        }
+
+        const anyRevealed = this.allSessions.some((s) => Boolean(s.makamsRevealed));
+        return {
+          participants: [...this.allParticipants],
+          revealed: activeSession ? Boolean(activeSession.makamsRevealed) : anyRevealed,
+          title: "Bütün Sınıflar Birleşik"
+        };
+      }
+
+      getMakamDisplayLabels(revealed) {
+        return MAKAM_CATALOG.map((m) => (revealed ? `${m.code} (${m.realName})` : m.code));
+      }
+
+      renderAllAnalytics() {
+        const { participants, revealed, title } = this.getAnalyticsDataset();
+        const n = participants.length;
+        const labels = this.getMakamDisplayLabels(revealed);
+
+        // Katılımcı rozetlerini güncelle
+        document.getElementById("analytics-participant-summary").textContent = `Katılımcı: ${n} Öğrenci (${title})`;
+        document.getElementById("analytics-reveal-status").textContent = revealed
+          ? "Makam İsimleri: Açıklandı"
+          : "Makam İsimleri: Gizli (A, B, C, D)";
+        document.getElementById("presentation-session-title").textContent = `Şifanın Sesi – ${title} (n = ${n})`;
+
+        for (let i = 1; i <= 7; i++) {
+          const el = document.getElementById(`badge-count-${i}`);
+          if (el) el.textContent = `Katılımcı: ${n}`;
+        }
+
+        // 4 Makam x 5 Duygu ortalamalarını hesapla
+        const avgMatrix = [0, 1, 2, 3].map((mIdx) => {
+          const obj = {};
+          EMOTIONS.forEach((em) => {
+            let sum = 0;
+            let count = 0;
+            participants.forEach((p) => {
+              const val = p.ratings?.[String(mIdx)]?.[em.key];
+              if (typeof val === "number") {
+                sum += val;
+                count += 1;
+              }
+            });
+            obj[em.key] = count > 0 ? Number((sum / count).toFixed(2)) : 0;
+          });
+          return obj;
+        });
+
+        // Tercih sayımlarını hesapla (replay, relax, surprise)
+        const prefCounts = {
+          replay: { A: 0, B: 0, C: 0, D: 0 },
+          relax: { A: 0, B: 0, C: 0, D: 0 },
+          surprise: { A: 0, B: 0, C: 0, D: 0 }
+        };
+        participants.forEach((p) => {
+          if (p.finalAnswers) {
+            ["replay", "relax", "surprise"].forEach((qKey) => {
+              const ans = p.finalAnswers[qKey];
+              if (ans && prefCounts[qKey][ans] !== undefined) {
+                prefCounts[qKey][ans] += 1;
+              }
+            });
+          }
+        });
+
+        // 1. Özet Vurgu Kartları
+        const getLeaderLetter = (countsObj) => {
+          const entries = Object.entries(countsObj);
+          entries.sort((a, b) => b[1] - a[1]);
+          if (entries[0][1] === 0) return "-";
+          const idx = ["A", "B", "C", "D"].indexOf(entries[0][0]);
+          return `${labels[idx]} (${entries[0][1]} oy)`;
+        };
+
+        document.getElementById("analytics-highlight-cards").innerHTML = `
+          <div class="academic-card rounded-2xl p-4 border-t-4 border-navyDeep">
+            <span class="text-xs font-bold text-navyLight">Toplam Katılımcı</span>
+            <p class="font-serifDisplay text-3xl font-extrabold text-navyDeep mt-1">${n} Öğrenci</p>
+          </div>
+          <div class="academic-card rounded-2xl p-4 border-t-4 border-petrol">
+            <span class="text-xs font-bold text-navyLight">En Çok Tekrar İstenen</span>
+            <p class="font-serifDisplay text-xl font-extrabold text-petrol mt-2">${getLeaderLetter(prefCounts.replay)}</p>
+          </div>
+          <div class="academic-card rounded-2xl p-4 border-t-4 border-goldDeep">
+            <span class="text-xs font-bold text-navyLight">En Rahatlatıcı Bulunan</span>
+            <p class="font-serifDisplay text-xl font-extrabold text-navyDeep mt-2">${getLeaderLetter(prefCounts.relax)}</p>
+          </div>
+          <div class="academic-card rounded-2xl p-4 border-t-4 border-navyLight">
+            <span class="text-xs font-bold text-navyLight">En Şaşırtıcı Bulunan</span>
+            <p class="font-serifDisplay text-xl font-extrabold text-navyDeep mt-2">${getLeaderLetter(prefCounts.surprise)}</p>
+          </div>
+        `;
+
+        // 2. Her Duygu İçin En Yüksek Ortalamaya Sahip Kayıt
+        document.getElementById("top-emotion-leaders-grid").innerHTML = EMOTIONS.map((em) => {
+          let bestIdx = 0;
+          let bestVal = -1;
+          avgMatrix.forEach((mObj, idx) => {
+            if (mObj[em.key] > bestVal) {
+              bestVal = mObj[em.key];
+              bestIdx = idx;
+            }
+          });
+          const displayLabel = bestVal > 0 ? labels[bestIdx] : "Veri Yok";
+          return `
+            <div class="rounded-2xl bg-offWhite border border-borderWarm p-4 text-center space-y-1">
+              <span class="text-xs font-bold uppercase tracking-wider text-petrol">${em.label}</span>
+              <p class="font-serifDisplay text-xl font-extrabold text-navyDeep">${displayLabel}</p>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-white border border-borderWarm text-xs font-bold text-navyLight">
+                Ort: ${bestVal > 0 ? bestVal.toFixed(2) : "0.00"} / 5
+              </span>
+            </div>
+          `;
+        }).join("");
+
+        // 3. Karşılaştırmalı Sütun Grafiği
+        this.upsertChart("chart-comparative-bar", {
+          type: "bar",
+          data: {
+            labels: EMOTIONS.map((e) => e.label),
+            datasets: [0, 1, 2, 3].map((idx) => ({
+              label: labels[idx],
+              data: EMOTIONS.map((e) => avgMatrix[idx][e.key]),
+              backgroundColor: ["#17283D", "#417B70", "#C89D54", "#64748B"][idx],
+              borderRadius: 6
+            }))
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { min: 0, max: 5 } }
+          }
+        });
+
+        // 4. Radar Grafiği
+        this.upsertChart("chart-radar-profile", {
+          type: "radar",
+          data: {
+            labels: EMOTIONS.map((e) => e.label),
+            datasets: [0, 1, 2, 3].map((idx) => ({
+              label: labels[idx],
+              data: EMOTIONS.map((e) => avgMatrix[idx][e.key]),
+              borderColor: ["#17283D", "#417B70", "#C89D54", "#64748B"][idx],
+              backgroundColor: [
+                "rgba(23, 40, 61, 0.14)",
+                "rgba(65, 123, 112, 0.14)",
+                "rgba(200, 157, 84, 0.14)",
+                "rgba(100, 116, 139, 0.14)"
+              ][idx],
+              borderWidth: 2
+            }))
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { r: { min: 0, max: 5, ticks: { stepSize: 1 } } }
+          }
+        });
+
+        // 5. Her Makam İçin 5 Duygunun Ortalama Puanları (4 Grafik)
+        [0, 1, 2, 3].forEach((idx) => {
+          this.upsertChart(`chart-makam-${idx}`, {
+            type: "bar",
+            data: {
+              labels: EMOTIONS.map((e) => e.label),
+              datasets: [
+                {
+                  label: `${labels[idx]} (n=${n})`,
+                  data: EMOTIONS.map((e) => avgMatrix[idx][e.key]),
+                  backgroundColor: ["#17283D", "#417B70", "#E9C58A", "#2B4666", "#991B1B"],
+                  borderRadius: 8
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                title: { display: true, text: `${labels[idx]} – Duygu Ortalamaları`, color: "#17283D", font: { size: 14, weight: "bold" } },
+                legend: { display: false }
+              },
+              scales: { y: { min: 0, max: 5 } }
+            }
+          });
+        });
+
+        // 6. Son Karşılaştırma Soruları Grafikleri (3 Grafik)
+        const prefConfigs = [
+          { id: "chart-pref-replay", key: "replay" },
+          { id: "chart-pref-relax", key: "relax" },
+          { id: "chart-pref-surprise", key: "surprise" }
+        ];
+        prefConfigs.forEach((cfg) => {
+          this.upsertChart(cfg.id, {
+            type: "doughnut",
+            data: {
+              labels: labels,
+              datasets: [
+                {
+                  data: ["A", "B", "C", "D"].map((ltr) => prefCounts[cfg.key][ltr]),
+                  backgroundColor: ["#17283D", "#417B70", "#E9C58A", "#64748B"]
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false
+            }
+          });
+        });
+
+        // 7. Cevap Dağılımı Grafiği
+        this.renderDistributionChart();
+
+        // 8. Sınıflar Arası Karşılaştırma Grafiği
+        this.renderClassComparisonChart(revealed);
+      }
+
+      renderDistributionChart() {
+        const { participants, revealed } = this.getAnalyticsDataset();
+        const labels = this.getMakamDisplayLabels(revealed);
+        const selectEl = document.getElementById("dist-record-select");
+        if (selectEl) {
+          Array.from(selectEl.options).forEach((opt, idx) => {
+            opt.textContent = labels[idx];
+          });
+        }
+        const recIdx = Number(selectEl?.value || 0);
+
+        const scoreBuckets = [1, 2, 3, 4, 5].map((scoreVal) => ({
+          label: `${scoreVal} Puan`,
+          data: EMOTIONS.map((em) => {
+            let cnt = 0;
+            participants.forEach((p) => {
+              if (p.ratings?.[String(recIdx)]?.[em.key] === scoreVal) cnt += 1;
+            });
+            return cnt;
+          }),
+          backgroundColor: ["#CBD5E1", "#93C5FD", "#E9C58A", "#417B70", "#17283D"][scoreVal - 1]
+        }));
+
+        this.upsertChart("chart-score-distribution", {
+          type: "bar",
+          data: {
+            labels: EMOTIONS.map((e) => e.label),
+            datasets: scoreBuckets
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { stacked: true },
+              y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 } }
+            }
+          }
+        });
+      }
+
+      renderClassComparisonChart(revealed) {
+        const labels = this.getMakamDisplayLabels(revealed);
+        const classDatasets = ALLOWED_CLASSES.map((cls, cIdx) => {
+          const classParts = this.allParticipants.filter((p) => p.studentClass === cls);
+          const huzurAvgs = [0, 1, 2, 3].map((mIdx) => {
+            let sum = 0;
+            let cnt = 0;
+            classParts.forEach((p) => {
+              const v = p.ratings?.[String(mIdx)]?.huzur;
+              if (typeof v === "number") {
+                sum += v;
+                cnt += 1;
+              }
+            });
+            return cnt > 0 ? Number((sum / cnt).toFixed(2)) : 0;
+          });
+
+          return {
+            label: `${cls} (n=${classParts.length})`,
+            data: huzurAvgs,
+            backgroundColor: ["#17283D", "#417B70", "#C89D54", "#3B82F6", "#8B5CF6", "#EC4899"][cIdx],
+            borderRadius: 5
+          };
+        });
+
+        this.upsertChart("chart-class-comparison", {
+          type: "bar",
+          data: {
+            labels: labels,
+            datasets: classDatasets
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              title: { display: true, text: "Şubelere Göre Huzur Ortalaması Karşılaştırması", color: "#17283D" }
+            },
+            scales: { y: { min: 0, max: 5 } }
+          }
+        });
+      }
+
+      upsertChart(canvasId, config) {
+        const ctx = document.getElementById(canvasId);
+        if (!ctx) return;
+        if (this.charts[canvasId]) {
+          this.charts[canvasId].destroy();
+        }
+        this.charts[canvasId] = new Chart(ctx, config);
+      }
+
+      // =========================================================
+      // EXCEL (.XLSX) DIŞA AKTARIM
+      // =========================================================
+      exportToExcel() {
+        const { participants, revealed, title } = this.getAnalyticsDataset();
+        if (participants.length === 0) {
+          this.showToast("Dışa aktarılacak katılımcı verisi bulunmuyor.", "warning");
+          return;
+        }
+
+        const labels = this.getMakamDisplayLabels(revealed);
+
+        const rawRows = participants.map((p, idx) => {
+          const row = {
+            "Katılımcı No": idx + 1,
+            "Sınıf": p.studentClass || "-",
+            "Tekrar Dinlemek İstenen": p.finalAnswers?.replay || "-",
+            "En Rahatlatıcı": p.finalAnswers?.relax || "-",
+            "En Şaşırtıcı": p.finalAnswers?.surprise || "-"
+          };
+
+          [0, 1, 2, 3].forEach((mIdx) => {
+            const mName = labels[mIdx];
+            EMOTIONS.forEach((em) => {
+              row[`${mName} - ${em.label}`] = p.ratings?.[String(mIdx)]?.[em.key] ?? "-";
+            });
+          });
+
+          return row;
+        });
+
+        const summaryRows = [0, 1, 2, 3].map((mIdx) => {
+          const row = {
+            "Kayıt / Makam": labels[mIdx],
+            "Katılımcı Sayısı": participants.length
+          };
+          EMOTIONS.forEach((em) => {
+            let sum = 0;
+            let cnt = 0;
+            participants.forEach((p) => {
+              const v = p.ratings?.[String(mIdx)]?.[em.key];
+              if (typeof v === "number") {
+                sum += v;
+                cnt += 1;
+              }
+            });
+            row[`${em.label} Ortalaması`] = cnt > 0 ? Number((sum / cnt).toFixed(2)) : 0;
+          });
+          return row;
+        });
+
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summaryRows), "Makam_Ortalamalari");
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rawRows), "Ogrenci_Yanitlari");
+
+        const dateTag = new Date().toISOString().slice(0, 10);
+        XLSX.writeFile(wb, `Sifanin_Sesi_${title.replace(/[^a-zA-Z0-9_-]/g, "_")}_${dateTag}.xlsx`);
+        this.showToast("Sonuçlar Excel (.xlsx) olarak indirildi.", "success");
+      }
+
+      // =========================================================
+      // YARDIMCI FONKSİYONLAR
+      // =========================================================
+      openRulesModal() {
+        document.getElementById("rules-modal").classList.remove("hidden");
+      }
+
+      closeRulesModal() {
+        document.getElementById("rules-modal").classList.add("hidden");
+      }
+
+      copyRulesCode() {
+        const rulesText = document.getElementById("firestore-rules-code").textContent;
+        const tempArea = document.createElement("textarea");
+        tempArea.value = rulesText;
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        document.execCommand("copy");
+        document.body.removeChild(tempArea);
+        this.showToast("Firestore güvenlik kuralları panoya kopyalandı.", "success");
+      }
+
+      escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      showToast(message, type = "info") {
+        const container = document.getElementById("toast-container");
+        const toast = document.createElement("div");
+        const styles = {
+          success: "bg-navyDeep text-goldAccent border-goldAccent",
+          warning: "bg-amber-800 text-white border-amber-400",
+          error: "bg-red-800 text-white border-red-400",
+          info: "bg-petrol text-white border-petrolDark"
+        };
+        toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-lg text-xs sm:text-sm font-semibold transition-all duration-300 ${styles[type] || styles.info}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = "0";
+          setTimeout(() => toast.remove(), 300);
+        }, 3800);
+      }
+    }
+
+    window.app = new SifaninSesiApp();
+  </script>
+</body>
+</html>
