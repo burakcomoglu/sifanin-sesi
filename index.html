@@ -667,7 +667,7 @@
             <div>
               <p class="text-xs font-extrabold text-navyDeep">Şadırvan Su Sesi Kaydı (Opsiyonel MP3)</p>
               <p class="text-[11px] text-navyLight">
-                Kaynak: <span id="water-audio-source-label" class="font-bold text-petrol">su.mp3 / Dahili Şadırvan Sesi</span>
+                Kaynak: <span id="water-audio-source-label" class="font-bold text-petrol">su.mp3</span>
               </p>
             </div>
           </div>
@@ -1269,58 +1269,14 @@
       }
 
       startWaterAmbience() {
-        if (this.waterAudio || this.waterNoiseNode) return;
-
-        const targetUrl = this.waterAudioUrl || "su.mp3";
-        const audio = new Audio();
-        audio.src = targetUrl;
+        if (!this.isPlaying || !this.waterEnabled || this.studentWaterMuted || this.waterAudio) return;
+        const audio = new Audio(this.waterAudioUrl || "su.mp3");
         audio.loop = true;
         audio.volume = this.isMuted ? 0 : Math.min(1, this.volume * 0.45);
         this.waterAudio = audio;
-
         audio.play().catch(() => {
-          if (this.waterAudio === audio) {
-            this.waterAudio = null;
-          }
-          this.startSynthWaterAmbience();
+          if (this.waterAudio === audio) this.stopWaterAmbience();
         });
-      }
-
-      startSynthWaterAmbience() {
-        this.ensureContext();
-        if (this.waterNoiseNode) return;
-
-        const bufferSize = 2 * this.ctx.sampleRate;
-        const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-        const output = noiseBuffer.getChannelData(0);
-        let lastOut = 0.0;
-        for (let i = 0; i < bufferSize; i++) {
-          const white = Math.random() * 2 - 1;
-          output[i] = (lastOut + 0.03 * white) / 1.03;
-          lastOut = output[i];
-          output[i] *= 2.8;
-        }
-
-        const whiteNoise = this.ctx.createBufferSource();
-        whiteNoise.buffer = noiseBuffer;
-        whiteNoise.loop = true;
-
-        const bandpass = this.ctx.createBiquadFilter();
-        bandpass.type = "bandpass";
-        bandpass.frequency.value = 520;
-        bandpass.Q.value = 0.85;
-
-        const wGain = this.ctx.createGain();
-        wGain.gain.setValueAtTime(0.001, this.ctx.currentTime);
-        wGain.gain.linearRampToValueAtTime(0.16, this.ctx.currentTime + 0.8);
-
-        whiteNoise.connect(bandpass);
-        bandpass.connect(wGain);
-        wGain.connect(this.masterGain);
-        whiteNoise.start();
-
-        this.waterNoiseNode = whiteNoise;
-        this.waterGain = wGain;
       }
 
       stopWaterAmbience() {
@@ -1348,193 +1304,49 @@
 
       async playMakam(makamIndex) {
         this.stopImmediate();
+        const token = this.playToken;
         this.currentMakamIndex = makamIndex;
         const makam = MAKAM_CATALOG[makamIndex] || MAKAM_CATALOG[0];
-        this.isPlaying = true;
-        if (this.onStateChange) this.onStateChange(true, "Yükleniyor...");
-
-        if (this.waterEnabled && !this.studentWaterMuted) {
-          this.startWaterAmbience();
-        }
-
-        const candidates = [];
-        if (makam.embeddedAudioUrl) candidates.push(makam.embeddedAudioUrl);
-        if (makam.defaultFile) candidates.push(makam.defaultFile);
-
-        const tryPlayCandidate = (idx) => {
-          if (idx >= candidates.length) {
-            this.startSynthTaksim(makam);
-            return;
-          }
-          const srcUrl = candidates[idx];
-          const audio = new Audio();
-          audio.src = srcUrl;
+        this.isLoading = true;
+        this.onStateChange?.(true, "Yükleniyor...");
+        const candidates = [...new Set([makam.embeddedAudioUrl, makam.defaultFile].filter(Boolean))];
+        for (const url of candidates) {
+          if (token !== this.playToken) return;
+          const audio = new Audio(url);
           audio.loop = true;
-          audio.volume = 0.01;
+          audio.volume = this.isMuted ? 0 : this.volume;
           this.htmlAudio = audio;
-
-          let fallbackTriggered = false;
-          const fallbackToNext = () => {
-            if (fallbackTriggered) return;
-            fallbackTriggered = true;
-            if (this.htmlAudio === audio) {
-              this.htmlAudio = null;
-            }
-            tryPlayCandidate(idx + 1);
-          };
-
-          audio.addEventListener("error", fallbackToNext, { once: true });
-          audio.play()
-            .then(() => {
-              this.fadeInHtmlAudio(audio);
-              if (this.onStateChange) {
-                const label = makam.customLabel ? `Çalıyor (${makam.customLabel})` : "Çalıyor (Makam Kaydı)";
-                this.onStateChange(true, label);
-              }
-            })
-            .catch(() => {
-              fallbackToNext();
-            });
-        };
-
-        tryPlayCandidate(0);
-      }
-
-      fadeInHtmlAudio(audio) {
-        const target = this.isMuted ? 0 : this.volume;
-        let current = 0.01;
-        const step = Math.max(0.02, target / 14);
-        const timer = setInterval(() => {
-          if (!this.isPlaying || this.htmlAudio !== audio) {
-            clearInterval(timer);
-            return;
-          }
-          current = Math.min(target, current + step);
-          audio.volume = this.isMuted ? 0 : current;
-          if (current >= target) {
-            clearInterval(timer);
-          }
-        }, 45);
-      }
-
-      startSynthTaksim(makam) {
-        this.ensureContext();
-        const now = this.ctx.currentTime;
-
-        const dGain = this.ctx.createGain();
-        dGain.gain.setValueAtTime(0.001, now);
-        dGain.gain.linearRampToValueAtTime(0.08, now + 0.7);
-        dGain.connect(this.masterGain);
-
-        const osc1 = this.ctx.createOscillator();
-        osc1.type = "triangle";
-        osc1.frequency.setValueAtTime(makam.droneHz, now);
-
-        const osc2 = this.ctx.createOscillator();
-        osc2.type = "sine";
-        osc2.frequency.setValueAtTime(makam.droneHz * 1.5, now);
-
-        osc1.connect(dGain);
-        osc2.connect(dGain);
-        osc1.start(now);
-        osc2.start(now);
-
-        this.droneOsc1 = osc1;
-        this.droneOsc2 = osc2;
-        this.droneGain = dGain;
-        this.noteStep = 0;
-
-        const triggerNote = () => {
-          if (!this.isPlaying) return;
-          const idx = makam.pattern[this.noteStep % makam.pattern.length];
-          const freq = makam.scaleHz[idx] || makam.droneHz;
-          this.noteStep += 1;
-
-          const t = this.ctx.currentTime;
-          const nOsc = this.ctx.createOscillator();
-          const nHarm = this.ctx.createOscillator();
-          const filter = this.ctx.createBiquadFilter();
-          const nGain = this.ctx.createGain();
-
-          nOsc.type = "sine";
-          nOsc.frequency.setValueAtTime(freq, t);
-
-          nHarm.type = "triangle";
-          nHarm.frequency.setValueAtTime(freq * 2, t);
-
-          filter.type = "lowpass";
-          filter.frequency.setValueAtTime(980, t);
-
-          const harmGain = this.ctx.createGain();
-          harmGain.gain.value = 0.16;
-
-          nGain.gain.setValueAtTime(0.0001, t);
-          nGain.gain.linearRampToValueAtTime(0.24, t + 0.25);
-          nGain.gain.exponentialRampToValueAtTime(0.001, t + 1.45);
-
-          nOsc.connect(filter);
-          nHarm.connect(harmGain);
-          harmGain.connect(filter);
-          filter.connect(nGain);
-          nGain.connect(this.masterGain);
-
-          nOsc.start(t);
-          nHarm.start(t);
-          nOsc.stop(t + 1.5);
-          nHarm.stop(t + 1.5);
-        };
-
-        triggerNote();
-        this.melodyTimer = setInterval(triggerNote, 1150);
-        if (this.onStateChange) this.onStateChange(true, "Çalıyor (Dahili Makam Seyri)");
-      }
-
-      fadeOutAndStop(durationMs = 800) {
-        return new Promise((resolve) => {
-          if (!this.isPlaying) {
-            this.stopImmediate();
-            resolve();
-            return;
-          }
-
-          if (this.htmlAudio) {
-            const audio = this.htmlAudio;
-            const startVol = audio.volume;
-            const steps = 16;
-            const intervalMs = Math.max(20, Math.floor(durationMs / steps));
-            let count = 0;
-            const fader = setInterval(() => {
-              count += 1;
-              const ratio = Math.max(0, 1 - count / steps);
-              try {
-                audio.volume = startVol * ratio;
-              } catch (_) {}
-              if (count >= steps) {
-                clearInterval(fader);
-                this.stopImmediate();
-                resolve();
-              }
-            }, intervalMs);
-          } else if (this.masterGain && this.ctx) {
-            const now = this.ctx.currentTime;
-            this.masterGain.gain.cancelScheduledValues(now);
-            this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
-            this.masterGain.gain.linearRampToValueAtTime(0.0001, now + durationMs / 1000);
-            setTimeout(() => {
+          try {
+            await audio.play();
+            if (token !== this.playToken || this.htmlAudio !== audio) { audio.pause(); return; }
+            this.isLoading = false;
+            this.isPlaying = true;
+            this.onStateChange?.(true, "Çalıyor (Makam Kaydı)");
+            this.startWaterAmbience();
+            audio.addEventListener("error", () => {
+              if (token !== this.playToken || this.htmlAudio !== audio) return;
               this.stopImmediate();
-              if (this.masterGain && this.ctx) {
-                this.masterGain.gain.setValueAtTime(this.isMuted ? 0 : this.volume, this.ctx.currentTime);
-              }
-              resolve();
-            }, durationMs);
-          } else {
-            this.stopImmediate();
-            resolve();
+              this.onStateChange?.(false, "Ses kaydı oynatılamadı. MP3 dosyasını kontrol ediniz.");
+            }, { once: true });
+            return;
+          } catch (_) {
+            audio.pause();
+            if (token !== this.playToken) return;
+            this.htmlAudio = null;
           }
-        });
+        }
+        if (token !== this.playToken) return;
+        this.stopImmediate();
+        this.onStateChange?.(false, "MP3 oynatılamadı. Ses dosyasını kontrol ediniz.");
+      }
+
+      async fadeOutAndStop() {
+        this.stopImmediate();
       }
 
       stopImmediate() {
+        this.playToken = (this.playToken || 0) + 1;
+        this.isLoading = false;
         this.isPlaying = false;
         this.stopWaterAmbience();
 
@@ -2044,6 +1856,10 @@
       }
 
       showOnlySection(sectionId) {
+        if (sectionId !== "view-student-experience") {
+          this.audioEngine.stopImmediate();
+          this.stopStepListenTimer();
+        }
         ["view-student-entry", "view-student-experience", "view-teacher-login", "view-teacher-dashboard"].forEach((id) => {
           document.getElementById(id).classList.toggle("hidden", id !== sectionId);
         });
@@ -2370,11 +2186,12 @@
         this.renderEmotionRatingInputs(step);
         this.updateStudentWaterButtonUI();
         this.startStepListenTimer();
-        this.audioEngine.playMakam(step);
+        this.audioEngine.stopImmediate();
+        this.updateAudioPlayerUI(false, "Dinlemek için oynat butonuna basınız");
       }
 
       toggleMakamAudio() {
-        if (this.audioEngine.isPlaying) {
+        if (this.audioEngine.isPlaying || this.audioEngine.isLoading) {
           this.audioEngine.stopImmediate();
         } else {
           this.audioEngine.playMakam(this.studentState.currentStep);
@@ -2439,7 +2256,7 @@
         this.updateListenTimerUI();
 
         this.listenTimerInterval = setInterval(() => {
-          if (!this.audioEngine.isPlaying) return;
+          if (!this.audioEngine.isPlaying || !this.audioEngine.htmlAudio || this.audioEngine.htmlAudio.paused || this.audioEngine.htmlAudio.readyState < 3) return;
           this.studentState.stepListenedSec = (this.studentState.stepListenedSec || 0) + 1;
           this.saveLocalStudentState();
           this.updateListenTimerUI();
@@ -2705,7 +2522,7 @@
         const clearBtn = document.getElementById("btn-clear-water-audio");
 
         if (sourceLabel) {
-          sourceLabel.textContent = this.audioEngine.waterAudioLabel || "su.mp3 / Dahili Şadırvan Sesi";
+          sourceLabel.textContent = this.audioEngine.waterAudioLabel || "su.mp3";
         }
         if (clearBtn) {
           clearBtn.classList.toggle("hidden", !this.audioEngine.waterAudioUrl);
@@ -2752,7 +2569,7 @@
           const hasCustom = Boolean(m.embeddedAudioUrl);
           const sourceText = hasCustom
             ? (m.customLabel || "Özel MP3 Yüklü")
-            : `${m.defaultFile} / Dahili Sentez`;
+            : `${m.defaultFile}`;
           return `
             <div class="p-3.5 rounded-2xl bg-offWhite border border-borderWarm space-y-2.5">
               <div class="flex items-center justify-between gap-1">
