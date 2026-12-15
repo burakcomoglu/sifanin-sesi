@@ -351,7 +351,7 @@
               class="hidden px-2.5 py-1 rounded-lg bg-petrol/40 hover:bg-petrol/60 border border-petrol text-[11px] font-bold text-goldSoft transition"
               title="Öğretmen tarafından belirlenen ambiyans"
             >
-              💧 Su Sesi: Açık
+              ⛲ Ambiyans: Açık
             </button>
           </div>
         </div>
@@ -1175,7 +1175,7 @@
     }
 
     // =========================================================
-    // DAHİLİ MAKAM SES MOTORU (MP3 + WEB AUDIO SENTEZLEYİCİ + SU SESİ)
+    // DAHİLİ MAKAM SES MOTORU (MP3 + AMBİYANS)
     // =========================================================
     class MakamAudioEngine {
       constructor() {
@@ -1495,7 +1495,7 @@
           const storedWater = await loadMediaBlob("water_audio");
           if (storedWater && storedWater.blob) {
             const url = URL.createObjectURL(storedWater.blob);
-            this.audioEngine.setWaterAudioSource(url, storedWater.name || "Kayıtlı Su Sesi");
+            this.audioEngine.setWaterAudioSource(url, storedWater.name || "Kayıtlı Ambiyans");
           }
         }
 
