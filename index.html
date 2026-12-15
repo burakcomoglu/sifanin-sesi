@@ -344,15 +344,6 @@
               class="flex-1 accent-goldAccent h-2 bg-white/20 rounded-lg cursor-pointer"
             />
             <span id="audio-volume-percent" class="text-xs font-mono font-bold text-offWhite/90 w-12 text-right">%75</span>
-            <button
-              type="button"
-              id="btn-student-water-toggle"
-              disabled
-              class="hidden px-2.5 py-1 rounded-lg bg-petrol/40 hover:bg-petrol/60 border border-petrol text-[11px] font-bold text-goldSoft transition"
-              title="Öğretmen tarafından belirlenen ambiyans"
-            >
-              ⛲ Ambiyans: Açık
-            </button>
           </div>
         </div>
 
@@ -566,13 +557,12 @@
       <div id="teacher-audio-panel" class="academic-card rounded-3xl p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 class="font-serifDisplay text-xl font-bold text-navyDeep">Makam Ses Kayıtları Yönetimi & Ambiyans</h3>
+            <h3 class="font-serifDisplay text-xl font-bold text-navyDeep">Makam Ses Kayıtları Yönetimi</h3>
             <p class="text-xs text-navyLight">
-              Bilgisayarınızdan MP3 seçip değiştirebilir, doğrudan MP3 bağlantısı yapıştırabilir veya Netlify klasöründeki <code class="font-mono bg-offWhite px-1 rounded">rast.mp3, ussak.mp3, nihavend.mp3, hicaz.mp3, su.mp3</code> dosyalarını kullanabilirsiniz.
+              Bilgisayarınızdan MP3 seçip değiştirebilir, doğrudan MP3 bağlantısı yapıştırabilir veya GitHub klasöründeki <code class="font-mono bg-offWhite px-1 rounded">rast.mp3, ussak.mp3, nihavend.mp3, hicaz.mp3</code> dosyalarını kullanabilirsiniz.
             </p>
           </div>
 
-          <div class="w-full md:w-96 space-y-2"><h4 class="font-bold">⛲ Sınıf Bazlı Ambiyans Ayarları</h4><div id="ambience-classes" class="space-y-2"></div><label class="text-xs">Ambiyans ses seviyesi <input id="ambience-volume" type="range" min="0" max="100" value="20" class="w-full"></label><div class="flex flex-wrap gap-2"><button onclick="app.bulkAmbience('off')">Tümü kapalı</button><button onclick="app.bulkAmbience('welcome')">Tümü karşılama</button><button onclick="app.bulkAmbience('all')">Tümü sürekli</button></div><button class="bg-petrol text-white rounded-xl px-4 py-2" onclick="app.saveAmbienceSettings()">Ayarları Kaydet</button></div>
         </div>
 
         <!-- Arka Plan Dârüşşifa Fotoğrafı Yönetimi -->
@@ -652,47 +642,6 @@
           </div>
         </div>
 
-        <!-- Ambiyans Özel MP3 / Link Yönetimi -->
-        <div class="rounded-2xl bg-petrol/10 border border-petrol/30 p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <span class="text-lg">💧</span>
-            <div>
-              <p class="text-xs font-extrabold text-navyDeep">Ambiyans Kaydı (Opsiyonel MP3)</p>
-              <p class="text-[11px] text-navyLight">
-                Kaynak: <span id="water-audio-source-label" class="font-bold text-petrol">su.mp3</span>
-              </p>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <label class="py-2 px-3 rounded-xl bg-white hover:bg-goldSoft/40 border border-borderWarm text-xs font-bold text-navyDeep cursor-pointer transition">
-              <span>Ambiyans MP3 Seç</span>
-              <input type="file" accept="audio/*" class="hidden" onchange="app.handleWaterAudioUpload(this)" />
-            </label>
-            <button
-              type="button"
-              id="btn-clear-water-audio"
-              onclick="app.clearWaterAudio()"
-              class="hidden py-2 px-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition"
-            >
-              Sıfırla
-            </button>
-            <div class="flex items-center gap-1">
-              <input
-                type="url"
-                id="water-audio-url-input"
-                placeholder="veya Ambiyans MP3 linki..."
-                class="w-44 sm:w-52 px-2.5 py-1.5 rounded-lg bg-white border border-borderWarm text-[11px] text-navyDeep outline-none"
-              />
-              <button
-                type="button"
-                onclick="app.applyWaterAudioUrl()"
-                class="px-2.5 py-1.5 rounded-lg bg-navyDeep text-goldAccent text-[11px] font-bold hover:bg-navyRich transition"
-              >
-                Uygula
-              </button>
-            </div>
-          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="teacher-audio-upload-grid"></div>
@@ -701,7 +650,6 @@
       <!-- Şube Filtresi ve Özet Bilgi -->
       <div class="academic-card rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-3">
-          <div class="rounded-xl border p-3 text-sm"><b>Ambiyans karşılaştırması – ortalama huzur puanı</b><div class="grid grid-cols-3 gap-2 text-xs mt-2"><span>Makam</span><span>Ambiyanslı</span><span>Ambiyanssız</span></div><div id="ambience-comparison"></div><p class="text-xs">Karşılama modu, makam sırasında ambiyanssız gruba dahildir. Eski kayıtlar hariçtir.</p></div>
           <label for="analytics-class-select" class="text-xs font-bold uppercase tracking-wider text-navyLight">
             Görüntülenecek Şube:
           </label>
@@ -1110,8 +1058,6 @@
     const TEACHER_SESSION_KEY = "sifanin_sesi_teacher_1453";
     const TEACHER_PIN_STORAGE_KEY = "sifanin_sesi_custom_pin";
     const CUSTOM_AUDIO_STORAGE_KEY = "sifanin_sesi_custom_audio_urls";
-    const WATER_AMBIENCE_STORAGE_KEY = "sifanin_sesi_water_ambience";
-    const WATER_AUDIO_URL_STORAGE_KEY = "sifanin_sesi_water_audio_url";
     const BG_IMAGE_STORAGE_KEY = "sifanin_sesi_bg_image";
     const BG_VISIBILITY_STORAGE_KEY = "sifanin_sesi_bg_visibility";
     const MEDIA_DB_NAME = "SifaninSesiMediaDB";
@@ -1187,13 +1133,6 @@
         this.currentMakamIndex = 0;
         this.htmlAudio = null;
         this.htmlGain = null;
-        this.waterAudio = null;
-        this.waterAudioUrl = "";
-        this.waterAudioLabel = "";
-        this.waterEnabled = false;
-        this.studentWaterMuted = false;
-        this.waterGain = null;
-        this.waterNoiseNode = null;
         this.droneOsc1 = null;
         this.droneOsc2 = null;
         this.droneGain = null;
@@ -1223,9 +1162,6 @@
         if (this.htmlAudio) {
           this.htmlAudio.volume = this.isMuted ? 0 : this.volume;
         }
-        if (this.waterAudio) {
-          this.waterAudio.volume = (this.isMuted || this.studentWaterMuted) ? 0 : (this.ambienceVolume ?? 0.2);
-        }
       }
 
       toggleMute() {
@@ -1234,66 +1170,6 @@
         return this.isMuted;
       }
 
-      setWaterEnabled(enabled) {
-        this.waterEnabled = Boolean(enabled);
-        if (this.waterEnabled && this.isPlaying && !this.studentWaterMuted) {
-          this.startWaterAmbience();
-        } else {
-          this.stopWaterAmbience();
-        }
-      }
-
-      setStudentWaterMuted(muted) {
-        this.studentWaterMuted = Boolean(muted);
-        if (this.waterEnabled && this.isPlaying && !this.studentWaterMuted) {
-          this.startWaterAmbience();
-        } else {
-          this.stopWaterAmbience();
-        }
-      }
-
-      setWaterAudioSource(url, label) {
-        this.waterAudioUrl = url || "";
-        this.waterAudioLabel = label || "";
-        if (this.waterEnabled && this.isPlaying && !this.studentWaterMuted) {
-          this.stopWaterAmbience();
-          this.startWaterAmbience();
-        }
-      }
-
-      startWaterAmbience() {
-        if ((!this.isPlaying && !this.welcomePlaying) || !this.waterEnabled || this.studentWaterMuted || this.waterAudio) return;
-        const audio = new Audio(this.waterAudioUrl || "su.mp3");
-        audio.loop = true;
-        audio.volume = this.isMuted ? 0 : (this.ambienceVolume ?? 0.2);
-        this.waterAudio = audio;
-        audio.play().catch(() => {
-          if (this.waterAudio === audio) this.stopWaterAmbience();
-        });
-      }
-
-      stopWaterAmbience() {
-        if (this.waterAudio) {
-          try {
-            this.waterAudio.pause();
-            this.waterAudio.src = "";
-          } catch (_) {}
-          this.waterAudio = null;
-        }
-        if (this.waterNoiseNode) {
-          try {
-            this.waterNoiseNode.stop();
-            this.waterNoiseNode.disconnect();
-          } catch (_) {}
-          this.waterNoiseNode = null;
-        }
-        if (this.waterGain) {
-          try {
-            this.waterGain.disconnect();
-          } catch (_) {}
-          this.waterGain = null;
-        }
-      }
 
       async playMakam(makamIndex) {
         this.stopImmediate();
@@ -1315,7 +1191,6 @@
             this.isLoading = false;
             this.isPlaying = true;
             this.onStateChange?.(true, "Çalıyor (Makam Kaydı)");
-            this.startWaterAmbience();
             audio.addEventListener("error", () => {
               if (token !== this.playToken || this.htmlAudio !== audio) return;
               this.stopImmediate();
@@ -1341,8 +1216,6 @@
         this.playToken = (this.playToken || 0) + 1;
         this.isLoading = false;
         this.isPlaying = false;
-        this.welcomePlaying = false;
-        this.stopWaterAmbience();
 
         if (this.melodyTimer) {
           clearInterval(this.melodyTimer);
@@ -1459,14 +1332,6 @@
               m.customLabel = saved[String(m.index)].label || "Özel Link MP3";
             }
           });
-          const waterSaved = localStorage.getItem(WATER_AMBIENCE_STORAGE_KEY);
-          if (waterSaved === "true") {
-            this.audioEngine.setWaterEnabled(true);
-          }
-          const savedWater = JSON.parse(localStorage.getItem(WATER_AUDIO_URL_STORAGE_KEY) || "{}");
-          if (savedWater.url) {
-            this.audioEngine.setWaterAudioSource(savedWater.url, savedWater.label || "Özel Link MP3");
-          }
         } catch (_) {}
       }
 
@@ -1491,13 +1356,6 @@
           }
         }
 
-        if (!this.audioEngine.waterAudioUrl) {
-          const storedWater = await loadMediaBlob("water_audio");
-          if (storedWater && storedWater.blob) {
-            const url = URL.createObjectURL(storedWater.blob);
-            this.audioEngine.setWaterAudioSource(url, storedWater.name || "Kayıtlı Ambiyans");
-          }
-        }
 
         const savedBg = JSON.parse(localStorage.getItem(BG_IMAGE_STORAGE_KEY) || "{}");
         if (!savedBg.url) {
@@ -1508,7 +1366,6 @@
           }
         }
 
-        this.updateWaterAmbienceUI();
         if (this.isTeacherLoggedIn) {
           this.renderTeacherAudioUploaders();
         }
@@ -1735,21 +1592,6 @@
           async (snap) => {
             if (!snap.exists()) return;
             const data = snap.data();
-            this.ambienceModes = data.ambienceModes || {};
-            this.ambienceVolume = typeof data.ambienceVolume === "number" ? data.ambienceVolume : 20;
-            if (this.activeSection === "view-student-entry") this.applyWelcomeAmbience();
-            if (typeof data.waterAudioUrl === "string" && data.waterAudioUrl) {
-              this.audioEngine.setWaterAudioSource(data.waterAudioUrl, data.waterAudioLabel || "Firebase MP3");
-              localStorage.setItem(
-                WATER_AUDIO_URL_STORAGE_KEY,
-                JSON.stringify({ url: data.waterAudioUrl, label: data.waterAudioLabel || "Firebase MP3" })
-              );
-            } else if (data.waterAssetKey) {
-              const asset = await this.loadFirestoreFallbackAsset(data.waterAssetKey);
-              if (asset?.dataUrl) {
-                this.audioEngine.setWaterAudioSource(asset.dataUrl, asset.fileName || "Firebase MP3");
-              }
-            }
             if (typeof data.bgVisibility === "number") {
               this.setBackgroundVisibility(data.bgVisibility);
             }
@@ -1760,7 +1602,6 @@
                 JSON.stringify({ url: data.bgImageUrl, label: data.bgImageLabel || "Firebase Dârüşşifa Görseli" })
               );
             }
-            this.updateWaterAmbienceUI();
             if (data.audioUrls) {
               for (const m of MAKAM_CATALOG) {
                 const entry = data.audioUrls[String(m.index)];
@@ -1839,7 +1680,6 @@
             ? "class-choice-btn py-3.5 rounded-2xl border-2 border-navyDeep bg-navyDeep text-goldAccent font-extrabold text-sm sm:text-base shadow transition"
             : "class-choice-btn py-3.5 rounded-2xl border-2 border-borderWarm bg-white hover:border-petrol font-bold text-sm sm:text-base text-navyDeep transition";
         });
-        this.applyWelcomeAmbience();
       }
 
       updateHeaderNavButton(isTeacherMode) {
@@ -1876,7 +1716,6 @@
         this.audioEngine.stopImmediate();
         this.stopStepListenTimer();
         this.showOnlySection("view-student-entry");
-        this.applyWelcomeAmbience();
       }
 
       toggleTeacherView() {
@@ -2054,8 +1893,6 @@
           docId,
           sessionId,
           studentClass,
-          ambienceMode: this.getAmbienceMode(studentClass),
-          ambienceVolume: this.ambienceVolume ?? 20,
           currentStep: 0,
           ratings: {},
           durations: {},
@@ -2073,8 +1910,6 @@
                 uid: this.auth.currentUser.uid,
                 sessionId,
                 studentClass,
-                ambienceMode: this.studentState.ambienceMode,
-                ambienceVolume: this.studentState.ambienceVolume,
                 currentStep: 0,
                 ratings: {},
                 durations: {},
@@ -2132,8 +1967,6 @@
 
       openStudentExperience() {
         this.audioEngine.stopImmediate();
-        this.audioEngine.ambienceVolume = (this.studentState.ambienceVolume ?? 20)/100;
-        this.audioEngine.setWaterEnabled(this.studentState.ambienceMode === "all");
         this.showOnlySection("view-student-experience");
         document.getElementById("student-badge-info").textContent = `Sınıf: ${this.studentState.studentClass}`;
         this.renderStudentStage();
@@ -2187,7 +2020,6 @@
 
         stateRating.classList.remove("hidden");
         this.renderEmotionRatingInputs(step);
-        this.updateStudentWaterButtonUI();
         this.startStepListenTimer();
         this.audioEngine.stopImmediate();
         this.updateAudioPlayerUI(false, "Dinlemek için oynat butonuna basınız");
@@ -2220,12 +2052,6 @@
         }
       }
 
-      updateStudentWaterButtonUI() {
-        const btn = document.getElementById("btn-student-water-toggle");
-        if (!btn) return;
-        btn.classList.toggle("hidden", this.studentState.ambienceMode !== "all");
-        btn.textContent = "⛲ Ambiyans: Açık";
-      }
 
       updateAudioPlayerUI(isPlaying, statusText) {
         const icon = document.getElementById("audio-play-icon");
@@ -2497,40 +2323,10 @@
       openTeacherDashboard() {
         this.showOnlySection("view-teacher-dashboard");
         this.renderTeacherAudioUploaders();
-        this.updateWaterAmbienceUI();
         this.subscribeTeacherParticipants();
         this.renderAllAnalytics();
       }
 
-      getAmbienceMode(cls) { return ["off","welcome","all"].includes(this.ambienceModes?.[cls]) ? this.ambienceModes[cls] : "welcome"; }
-      applyWelcomeAmbience() {
-        if (this.activeSection !== "view-student-entry") return;
-        const cls = document.getElementById("selected-student-class").value;
-        this.audioEngine.stopWaterAmbience();
-        this.audioEngine.welcomePlaying = ALLOWED_CLASSES.includes(cls) && this.getAmbienceMode(cls) !== "off";
-        this.audioEngine.waterEnabled = this.audioEngine.welcomePlaying;
-        this.audioEngine.ambienceVolume = (this.ambienceVolume ?? 20)/100;
-        if (this.audioEngine.welcomePlaying) this.audioEngine.startWaterAmbience();
-      }
-      bulkAmbience(mode) { ALLOWED_CLASSES.forEach(c => { const el=document.getElementById("amb-"+c); if(el) el.value=mode; }); }
-      async saveAmbienceSettings() {
-        const modes=Object.fromEntries(ALLOWED_CLASSES.map(c=>[c,document.getElementById("amb-"+c).value]));
-        const volume=Number(document.getElementById("ambience-volume").value);
-        try {
-          if (!this.db || !this.auth?.currentUser) throw Error("offline");
-          await setDoc(doc(this.db,COL_SETTINGS,"global"),{ambienceModes:modes,ambienceVolume:volume,updatedAt:serverTimestamp()},{merge:true});
-          this.ambienceModes=modes; this.ambienceVolume=volume;
-          this.showToast("Ambiyans ayarları kaydedildi.","success");
-        } catch (_) { this.showToast("Ayarlar kaydedilemedi. Firebase bağlantısını kontrol edin.","error"); }
-      }
-      updateWaterAmbienceUI() {
-        const source=document.getElementById("water-audio-source-label");
-        if(source) source.textContent=this.audioEngine.waterAudioLabel || "su.mp3";
-        document.getElementById("btn-clear-water-audio")?.classList.toggle("hidden",!this.audioEngine.waterAudioUrl);
-        const box=document.getElementById("ambience-classes");
-        if(box) box.innerHTML=ALLOWED_CLASSES.map(c=>`<label class="flex items-center justify-between gap-2 text-sm font-bold">${c}<select id="amb-${c}" class="border rounded-lg p-2 bg-white">${[["off","Kapalı"],["welcome","Karşılama"],["all","Sürekli"]].map(([v,l])=>`<option value="${v}" ${this.getAmbienceMode(c)===v?"selected":""}>${l}</option>`).join("")}</select></label>`).join("");
-        document.getElementById("ambience-volume").value=this.ambienceVolume ?? 20;
-      }
 
       renderTeacherAudioUploaders() {
         const grid = document.getElementById("teacher-audio-upload-grid");
@@ -2584,87 +2380,6 @@
         }).join("");
       }
 
-      async handleWaterAudioUpload(inputEl) {
-        const file = inputEl.files && inputEl.files[0];
-        if (!file) return;
-        const objectUrl = URL.createObjectURL(file);
-        this.audioEngine.setWaterAudioSource(objectUrl, file.name);
-        await saveMediaBlob("water_audio", file, file.name);
-        this.updateWaterAmbienceUI();
-        this.showToast(`"${file.name}" Firebase'e yükleniyor...`, "info");
-
-        const uploaded = await this.uploadFileToFirebase("media/water_audio.mp3", file, file.name, "water_audio");
-        if (uploaded && uploaded.url) {
-          this.audioEngine.setWaterAudioSource(uploaded.url, file.name);
-          if (uploaded.source === "storage") {
-            localStorage.setItem(WATER_AUDIO_URL_STORAGE_KEY, JSON.stringify({ url: uploaded.url, label: file.name }));
-          }
-          try {
-            if (this.db && this.auth?.currentUser) {
-              await setDoc(
-                doc(this.db, COL_SETTINGS, "global"),
-                {
-                  waterAudioUrl: uploaded.source === "storage" ? uploaded.url : "",
-                  waterAssetKey: uploaded.source === "firestore" ? "water_audio" : "",
-                  waterAudioLabel: file.name,
-                  updatedAt: serverTimestamp()
-                },
-                { merge: true }
-              );
-            }
-          } catch (_) {}
-          this.updateWaterAmbienceUI();
-          this.showToast(`Ambiyans Firebase'e kaydedildi; tüm tabletlerde çalacak.`, "success");
-        } else {
-          this.showToast(`Ses bu cihaza kaydedildi (Bulut için Firebase Storage kuralını açınız).`, "warning");
-        }
-      }
-
-      async applyWaterAudioUrl() {
-        const input = document.getElementById("water-audio-url-input");
-        const url = (input?.value || "").trim();
-        if (!url) {
-          this.showToast("Lütfen geçerli bir ambiyans MP3 bağlantısı giriniz.", "warning");
-          return;
-        }
-        const label = url.split("/").pop()?.split("?")[0] || "Özel Link MP3";
-        this.audioEngine.setWaterAudioSource(url, label);
-        localStorage.setItem(WATER_AUDIO_URL_STORAGE_KEY, JSON.stringify({ url, label }));
-        if (input) input.value = "";
-        this.updateWaterAmbienceUI();
-
-        try {
-          if (this.db && this.auth?.currentUser) {
-            await setDoc(
-              doc(this.db, COL_SETTINGS, "global"),
-              { waterAudioUrl: url, waterAudioLabel: label, updatedAt: serverTimestamp() },
-              { merge: true }
-            );
-          }
-        } catch (_) {}
-
-        this.showToast("Ambiyans bağlantısı kaydedildi.", "success");
-      }
-
-      async clearWaterAudio() {
-        this.audioEngine.setWaterAudioSource("", "");
-        localStorage.removeItem(WATER_AUDIO_URL_STORAGE_KEY);
-        await deleteMediaBlob("water_audio");
-        await this.deleteFromFirebaseStorage("media/water_audio.mp3");
-        this.updateWaterAmbienceUI();
-
-        try {
-          if (this.db && this.auth?.currentUser) {
-            await setDoc(
-              doc(this.db, COL_SETTINGS, "global"),
-              { waterAudioUrl: "", waterAssetKey: "", waterAudioLabel: "", updatedAt: serverTimestamp() },
-              { merge: true }
-            );
-          }
-        } catch (_) {}
-
-        this.showToast("Ambiyans varsayılan kaynağa döndürüldü.", "info");
-      }
 
       async handleLocalAudioUpload(makamIndex, inputEl) {
         const file = inputEl.files && inputEl.files[0];
@@ -2872,14 +2587,6 @@
       }
 
       renderAllAnalytics() {
-        const ambBox=document.getElementById("ambience-comparison");
-        if(ambBox) {
-          const ps=this.getFilteredParticipants().participants;
-          ambBox.innerHTML=MAKAM_CATALOG.map((m,i)=>{
-            const avg=group=>{const vs=ps.filter(p=>group.includes(p.ambienceMode)).map(p=>p.ratings?.[String(i)]?.huzur).filter(v=>typeof v==="number");return vs.length?`${(vs.reduce((a,b)=>a+b,0)/vs.length).toFixed(2)} (n=${vs.length})`:"—";};
-            return `<div class="grid grid-cols-3 gap-2 py-1"><b>${m.code}</b><span>${avg(["all"])}</span><span>${avg(["off","welcome"])}</span></div>`;
-          }).join("");
-        }
         const { participants, title } = this.getFilteredParticipants();
         const n = participants.length;
         const labels = MAKAM_CATALOG.map((m) => m.code);
@@ -3260,8 +2967,6 @@
           const row = {
             "Katılımcı No": idx + 1,
             "Sınıf": p.studentClass || "-",
-            "Ambiyans": ({off:"Kapalı",welcome:"Karşılama",all:"Sürekli"})[p.ambienceMode] || "Bilinmiyor",
-            "Ambiyans Seviyesi (%)": p.ambienceVolume ?? "-",
             "Rast Süre (sn)": d0,
             "Uşşak Süre (sn)": d1,
             "Nihavend Süre (sn)": d2,
