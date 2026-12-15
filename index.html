@@ -1280,6 +1280,16 @@
         this.charts = {};
         this.qrInstance = null;
 
+        this.entryAudio = new Audio("./su-sesi.mp3");
+        this.entryAudio.loop = true;
+        this.entryAudio.volume = 0.20;
+        this.entryAudio.preload = "none";
+        this.entryJoining = false;
+        const retryEntryAudio = () => this.playEntryAudio();
+        document.addEventListener("click", retryEntryAudio);
+        document.addEventListener("keydown", retryEntryAudio);
+        window.addEventListener("pagehide", () => this.stopEntryAudio());
+        window.addEventListener("pageshow", retryEntryAudio);
         this.bindStaticEvents();
         this.restoreCustomAudioConfig();
         this.restoreBackgroundImage();
@@ -1570,7 +1580,7 @@
               this.studentState.uid = user.uid;
               this.setFirebaseStatus("connected", "Canlı Bağlantı Aktif");
               this.subscribeGlobalSettings();
-              if (this.isTeacherLoggedIn) {
+              if (this.isTeacherLoggedIn && this.activeSection === "view-teacher-dashboard") {
                 this.subscribeTeacherParticipants();
               }
             }
@@ -1689,8 +1699,25 @@
         }
       }
 
+      playEntryAudio() {
+        if (this.activeSection !== "view-student-entry" || this.entryJoining || !this.entryAudio.paused) return;
+        this.entryAudio.play().catch(() => {});
+      }
+
+      stopEntryAudio() {
+        this.entryAudio.pause();
+        try { this.entryAudio.currentTime = 0; } catch (_) {}
+      }
+
       showOnlySection(sectionId) {
         this.activeSection = sectionId;
+        this.entryJoining = false;
+        if (sectionId === "view-student-entry") this.playEntryAudio();
+        else this.stopEntryAudio();
+        if (sectionId !== "view-teacher-dashboard" && this.teacherUnsub) {
+          this.teacherUnsub();
+          this.teacherUnsub = null;
+        }
         if (sectionId !== "view-student-experience") {
           this.audioEngine.stopImmediate();
           this.stopStepListenTimer();
@@ -1864,6 +1891,8 @@
 
         const btn = document.getElementById("btn-start-experience");
         btn.disabled = true;
+        this.entryJoining = true;
+        this.stopEntryAudio();
 
         try {
           if (this.studentState.completed || (this.studentState.studentClass && this.studentState.studentClass !== studentClass)) {
@@ -2496,7 +2525,7 @@
       }
 
       subscribeTeacherParticipants() {
-        if (!this.db) return;
+        if (!this.db || !this.auth?.currentUser || !this.isTeacherLoggedIn || this.activeSection !== "view-teacher-dashboard") return;
         if (this.teacherUnsub) this.teacherUnsub();
 
         this.teacherUnsub = onSnapshot(
@@ -2508,6 +2537,7 @@
             this.renderAllAnalytics();
           },
           (err) => {
+            if (this.activeSection !== "view-teacher-dashboard" || !this.auth?.currentUser) return;
             console.error("Veri okuma hatası:", err);
             this.showToast(`Veriler okunamadı: ${err.code || err.message}`, "error");
           }
